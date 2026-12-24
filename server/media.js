@@ -166,7 +166,7 @@ export function downloadArgs(outputId, platform) {
 /** yt-dlp 오류를 화면에서 번역할 수 있는 코드로 바꾼다. */
 export function classifyFailure(text) {
   const t = String(text || '');
-  if (/sign in to confirm|not a bot|failed to extract any player response|HTTP Error 4(03|29)|too many requests/i.test(t)) return 'blocked';
+  if (/not a bot|failed to extract any player response|HTTP Error 4(03|29)|too many requests/i.test(t)) return 'blocked';
   if (/rate-?limit|login required|log ?in|private|members-only|confirm your age|age-restricted|account credentials|cookies/i.test(t)) return 'restricted';
   if (/unsupported url/i.test(t)) return 'unsupported';
   if (/unavailable|removed|does not exist|no video|HTTP Error 4(04|10)|failed to resolve|getaddrinfo/i.test(t)) return 'not_found';

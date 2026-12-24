@@ -40,7 +40,7 @@ tests/               npm test. 가짜 yt-dlp로 돌아서 인터넷이 필요 �
 | `YTDLP_COOKIES_B64` | 로그인한 계정의 cookies.txt를 base64로 바꾼 값. 계정이 정지될 수 있으니 주 계정은 쓰지 않는다 |
 | `YTDLP_PROXY` | 프록시 주소. 영상 파일까지 프록시를 지나므로 요금은 전송량만큼 나온다 |
 
-그 밖에 `MAX_CONCURRENT_EXTRACTIONS`(기본 2), `MAX_CONCURRENT_DOWNLOADS`(기본 2), `YTDLP_POT_BASE_URL`, `YTDLP_EXTRACTOR_ARGS`를 쓸 수 있다. `STREAM_SIGNING_SECRET`은 더 이상 필요 없다.
+그 밖에 `MAX_CONCURRENT_EXTRACTIONS`(기본 2), `MAX_CONCURRENT_DOWNLOADS`(기본 2), `YOUTUBE_PAUSE_MS`(유튜브가 막힌 것을 확인한 뒤 다시 묻지 않는 시간, 기본 10분), `YTDLP_POT_BASE_URL`, `YTDLP_EXTRACTOR_ARGS`를 쓸 수 있다. `STREAM_SIGNING_SECRET`은 더 이상 필요 없다.
 
 서버가 켜질 때 yt-dlp가 7일 넘게 오래됐으면 새로 받아 쓴다.
 

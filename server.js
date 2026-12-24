@@ -70,6 +70,8 @@ const INFO_MAX = 500;
 const infoCache = new Map();
 const inFlight = new Map();
 const infoLimiter = createLimiter(Number(process.env.MAX_CONCURRENT_EXTRACTIONS) || 2, 25);
+// 막힌 유튜브는 답이 오기까지 1분 가까이 걸린다. 유튜브가 자리를 모두 차지하면 틱톡 방문자까지 기다린다.
+const youtubeLimiter = createLimiter(Math.max(1, infoLimiter.max - 1), 25);
 const downloadLimiter = createLimiter(Number(process.env.MAX_CONCURRENT_DOWNLOADS) || 2, 15);
 
 /** 플랫폼마다 마지막으로 성공했는지 막혔는지. 화면의 "지금 되는 곳"이 이 값을 쓴다. */
@@ -77,6 +79,12 @@ const platformStatus = new Map();
 function notePlatform(platform, ok) {
   if (platform !== 'other') platformStatus.set(platform, { ok, at: new Date().toISOString() });
 }
+
+/** 유튜브는 영상이 아니라 서버 주소를 막는다. 막힌 것을 확인하면 한동안은 다시 묻지 않고 바로 알린다. */
+const YOUTUBE_PAUSE_MS = Number(process.env.YOUTUBE_PAUSE_MS ?? 10 * 60 * 1000);
+let youtubePausedUntil = 0;
+const isPaused = (platform) => platform === 'youtube' && Date.now() < youtubePausedUntil;
+const blockedError = () => Object.assign(new Error('blocked'), { code: 'blocked' });
 
 function cachedInfo(key) {
   const hit = infoCache.get(key);
@@ -119,7 +127,11 @@ function loadInfo(url) {
   if (inFlight.has(key)) return inFlight.get(key);
   const platform = platformOf(url);
 
-  const job = infoLimiter.run(async () => {
+  if (isPaused(platform)) return Promise.reject(blockedError());
+
+  const extract = () => infoLimiter.run(async () => {
+    // 줄을 서 있는 동안 앞사람이 막힌 것을 확인했을 수 있다.
+    if (isPaused(platform)) throw blockedError();
     console.log(`[EXTRACT] ${platform} ${url}`);
     const result = await runForPlatform(platform, ['--dump-single-json', '--', url]);
     let raw = null;
@@ -129,7 +141,10 @@ function loadInfo(url) {
     if (!raw) {
       const code = classifyFailure(result.stderr);
       console.error(`[EXTRACT] ${platform} ${code}: ${result.stderr.trim().slice(-400)}`);
-      if (code === 'blocked') notePlatform(platform, false);
+      if (code === 'blocked') {
+        notePlatform(platform, false);
+        if (platform === 'youtube') youtubePausedUntil = Date.now() + YOUTUBE_PAUSE_MS;
+      }
       throw Object.assign(new Error(code), { code });
     }
     notePlatform(platform, true);
@@ -138,7 +153,8 @@ function loadInfo(url) {
     infoCache.set(key, { info, expiresAt: Date.now() + INFO_TTL_MS });
     while (infoCache.size > INFO_MAX) infoCache.delete(infoCache.keys().next().value);
     return info;
-  }).finally(() => inFlight.delete(key));
+  });
+  const job = (platform === 'youtube' ? youtubeLimiter.run(extract) : extract()).finally(() => inFlight.delete(key));
 
   inFlight.set(key, job);
   return job;
@@ -279,6 +295,8 @@ app.post('/api/jobs', createRateLimit({ windowMs: 60000, max: 8 }), (req, res) =
   if (!url) return fail(res, 'invalid_url');
   const output = String(req.body?.output || '');
   if (!OUTPUT_ID.test(output)) return fail(res, 'invalid_output');
+
+  if (isPaused(platformOf(url))) return fail(res, 'blocked');
 
   const info = cachedInfo(cacheKeyOf(url));
   const chosen = info?.outputs.find((o) => o.id === output);
