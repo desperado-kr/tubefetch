@@ -1,4 +1,4 @@
-import { API, DEFAULT_LANG, GUIDES, LANGS, LOCALE, PUBLISHED, SAMPLE, SITE, UPDATED, VERIFICATION } from './config.mjs';
+import { API, DEFAULT_LANG, GUIDES, LANGS, LOCALE, PUBLISHED, SITE, UPDATED, VERIFICATION } from './config.mjs';
 
 export const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -10,7 +10,6 @@ export const guidePath = (lang, slug) => `${homePath(lang)}guide/${slug}/`;
 const ICONS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
   moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
-  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
@@ -103,6 +102,9 @@ ${GUIDES.map((slug) => `<a href="${guidePath(lang, slug)}">${esc(c.guides[slug].
 `;
 }
 
+/** 광고 자리. 코드가 있는 자리만 ads-config.js가 연다. */
+const adSlot = (c, name, extra = '') => `<div class="ad" data-ad="${name}" data-ad-label="${esc(c.app.ad.title)}"${extra} hidden></div>`;
+
 const table = ({ caption, head: h, rows, numeric }) => `<div class="table-scroll" tabindex="0"${caption ? '' : ' role="group"'}>
 <table>
 ${caption ? `<caption>${esc(caption)}</caption>\n` : ''}<thead><tr>${h.map((t) => (t ? `<th scope="col">${esc(t)}</th>` : '<td></td>')).join('')}</tr></thead>
@@ -135,10 +137,7 @@ export function homePage(contents, lang) {
       { '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: LOCALE[lang].tag, mainEntity: c.faq.items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
     ]
   };
-  const p = c.ui.panel;
-  const size = { v1080: SAMPLE.v1080, v720: SAMPLE.v720, mp3: SAMPLE.mp3 };
-  const unit = (n) => c.app.unit.replace('{n}', n);
-  const strings = { lang: LOCALE[lang].tag, api: API, ...c.app, close: c.ui.close };
+  const strings = { lang: LOCALE[lang].tag, api: API, ...c.app, close: c.ui.close, paste: c.ui.paste, find: c.ui.submit };
 
   return `${head({ lang, title: c.home.title, description: c.home.description, path: homePath(lang), pathFor: homePath, schema })}
 ${header(c, lang, homePath)}<main id="main">
@@ -155,38 +154,33 @@ ${header(c, lang, homePath)}<main id="main">
 <label class="sr" for="url">${esc(c.ui.inputLabel)}</label>
 <div class="field">
 <input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(c.ui.placeholder)}" aria-describedby="message">
-<button type="button" class="ghost" id="paste">${esc(c.ui.paste)}</button>
 <button type="button" class="icon-button" id="clear" aria-label="${esc(c.ui.clear)}" hidden>${icon('x')}</button>
 </div>
 <button type="submit" class="primary" id="submit">${esc(c.ui.submit)}</button>
 </form>
 <div id="message" class="message" role="status" hidden></div>
-<p class="platforms" id="platforms" data-title="${esc(c.ui.statusTitle)}" data-ok="${esc(c.ui.statusOk)}" data-blocked="${esc(c.ui.statusBlocked)}" hidden></p>
+<p class="notice" id="inApp" hidden>${esc(c.ui.inApp)}</p>
+<ul class="sites" id="sites" data-help="${esc(c.ui.siteHelp)}" data-blocked="${esc(c.ui.siteBlocked)}">
+${Object.entries(c.ui.sites).map(([slug, name]) => `<li data-site="${slug}"><a href="${guidePath(lang, slug)}"><b>${esc(name)}</b><span>${esc(c.ui.siteHelp)}</span></a></li>`).join('\n')}
+</ul>
 </div>
-<div class="hero-panel" role="group" aria-label="${esc(p.label)}">
-<div class="modes">
-${['v1080', 'v720', 'mp3'].map((m) => `<button type="button" data-mode="${m}" aria-pressed="${m === 'v1080'}">${esc(p[m])}</button>`).join('\n')}
-</div>
-${['v1080', 'v720', 'mp3'].map((m) => `<p class="mode-text" data-for="${m}"${m === 'v1080' ? '' : ' hidden'}><strong>${unit(size[m])}</strong>${esc(p[`${m}Text`])}</p>`).join('\n')}
-<div class="transport">
-<button type="button" class="icon-button" data-play="${esc(p.play)}" data-pause="${esc(p.pause)}" data-state="paused" aria-label="${esc(p.play)}">${icon('play', 'on-paused')}${icon('pause', 'on-playing')}</button>
-<input type="range" min="0" max="28" step="0.04" value="5.2" aria-label="${esc(p.time)}">
+<div class="scene-controls" role="group" aria-label="${esc(c.ui.scene.label)}">
+<button type="button" class="icon-button" data-play="${esc(c.ui.scene.play)}" data-pause="${esc(c.ui.scene.pause)}" data-state="paused" aria-label="${esc(c.ui.scene.play)}">${icon('play', 'on-paused')}${icon('pause', 'on-playing')}</button>
+<input type="range" min="0" max="28" step="0.04" value="5.2" aria-label="${esc(c.ui.scene.time)}">
 <output data-clock>00:00:05:06</output>
-</div>
-<p class="fine">${esc(p.note)}</p>
 </div>
 </div>
 </section>
 
 <section class="wrap result" id="result" hidden></section>
-<div class="wrap ad" id="adResult" hidden></div>
+${adSlot(c, 'result', ' id="adResult" data-ad-later')}
 
 <section class="wrap history" id="history" hidden>
 <div class="history-head"><h2>${esc(c.app.history.title)}</h2><button type="button" class="ghost" id="historyClear">${esc(c.app.history.clear)}</button></div>
 <ul id="historyList"></ul>
 </section>
 
-<div class="wrap ad" id="adTop" hidden></div>
+${adSlot(c, 'top')}
 
 <section class="wrap section" id="how">
 <h2>${esc(c.how.title)}</h2>
@@ -205,6 +199,8 @@ ${table({ caption: c.formats.caption, head: c.formats.head, rows: c.formats.rows
 <p class="fine">${esc(c.formats.source)}</p>
 </div>
 </section>
+
+${adSlot(c, 'middle')}
 
 <section class="wrap section faq" id="faq">
 <h2>${esc(c.faq.title)}</h2>
@@ -263,7 +259,9 @@ ${header(c, lang, pathFor)}<main id="main" class="wrap guide">
 <h1>${esc(g.h1)}</h1>
 <p class="lead">${esc(g.lead)}</p>
 <p class="fine"><time datetime="${UPDATED}">${esc(c.guide.updated.replace('{date}', date))}</time></p>
-${g.sections.map(section).join('\n')}
+<p><a class="primary" href="${homePath(lang)}">${esc(c.guide.try)}</a></p>
+${adSlot(c, 'top')}
+${g.sections.map((s, i) => (i === 1 ? `${section(s)}\n${adSlot(c, 'result')}` : section(s))).join('\n')}
 <p><a class="primary" href="${homePath(lang)}">${esc(c.guide.try)}</a></p>
 </article>
 <aside>

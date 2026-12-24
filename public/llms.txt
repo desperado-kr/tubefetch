@@ -6,8 +6,8 @@
 
 ## Facts
 
-- Which sites work? TikTok, Instagram Reels and posts, and YouTube. Direct links to public MP4 files work too. YouTube often blocks requests from cloud servers, so it does not always work. When it is blocked, the page tells you.
-- Can I get 1080p or 4K? You can get up to the resolution the video was uploaded in. If the original is 720p, 720p is the best there is. The limits are 4K (2160p), 3 hours of video and 1.5 GB per file.
+- Which sites work? TikTok, Instagram Reels and posts, and YouTube. YouTube often blocks requests from cloud servers, so it does not always work. When it is blocked, the page tells you.
+- Can I get 1080p or 4K? You can get up to the resolution the video was uploaded in. If the original is 720p, 720p is the best there is. The limits are 4K (2160p), 3 hours of video and 500 MB per file.
 - Do I need to install anything or sign up? No. It runs in the browser on computers and phones, and it is free. The ads on the page pay for the server.
 - Where does the file go? On a computer or Android phone it goes to the browser’s downloads folder. On an iPhone it goes to Downloads in the Files app. From there, tap Share and then Save Video to move it to Photos.
 - Do you keep a record? Files are deleted within 10 minutes. The list of recent videos is stored only in your browser. The links you request can appear in server logs that are used to find errors.

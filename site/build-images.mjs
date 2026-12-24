@@ -33,7 +33,7 @@ for (const [name, viewport] of [['poster', { width: 1440, height: 884 }], ['post
   convert(file, `media/${name}.webp`, '-vf', `scale=${name === 'poster' ? 1920 : 780}:-1:flags=lanczos`, '-c:v', 'libwebp', '-quality', '80', '-pix_fmt', 'yuva420p');
 }
 
-const og = await scene({ width: 1200, height: 630 }, `.site-header,.hero-panel,.hero-copy>*{display:none!important}.hero-stage img{display:none}
+const og = await scene({ width: 1200, height: 630 }, `.site-header,.scene-controls,.hero-copy>*{display:none!important}.hero-stage img{display:none}
 .hero{margin:0;padding:0;height:630px}.hero-copy::before{content:"TubeFetch";font:700 84px/1 var(--display);letter-spacing:-.03em}.hero-copy::after{content:"MP4, MP3, M4A";display:block;margin-top:24px;color:var(--secondary);font:500 32px/1.3 var(--font)}
 .hero-grid{min-height:630px}`);
 await og.waitForTimeout(500);

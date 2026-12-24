@@ -1,9 +1,8 @@
-import './shell.js';
-import { ADS_CONFIG, gateContent, loadSocialBar, mountResult, mountTop, openDirectLink } from './ads-config.js';
+import { ADS_CONFIG, gateContent, mountAd, openDirectLink } from './ads-config.js';
 import { startHero } from './hero.js';
+import { afterLoad } from './shell.js';
 
 const S = JSON.parse(document.getElementById('strings').textContent);
-const lang = S.lang.split('-')[0];
 const $ = (id) => document.getElementById(id);
 // 백엔드 주소에서 직접 열었거나 개발 중이면 같은 서버를 쓴다.
 const API = /^(localhost|127\.0\.0\.1|.*\.onrender\.com)$/.test(location.hostname) ? '' : S.api;
@@ -61,9 +60,10 @@ const errorText = (code) => S.errors[code] || S.errors.failed;
 // ---------------------------------------------------------------------------
 // 안내 문구
 // ---------------------------------------------------------------------------
-function say(title, text = '', { error = false, retry = null } = {}) {
+function say(title, text = '', { error = false, retry = null, waiting = false } = {}) {
   message.className = `message${error ? ' is-error' : ''}`;
   message.replaceChildren(el('strong', { textContent: title }), text ? el('p', { textContent: text }) : '',
+    waiting ? el('div', { className: 'bar is-waiting' }, el('i')) : '',
     retry ? el('button', { type: 'button', className: 'ghost', textContent: S.retry, onclick: retry }) : '');
   message.hidden = false;
 }
@@ -80,6 +80,7 @@ function sayError(code) {
 // 링크 찾기
 // ---------------------------------------------------------------------------
 let lookup = null;
+let serverAwake = false;
 
 /** "제목 https://..." 처럼 공유 문구가 섞여 있어도 주소만 골라낸다. */
 function extractUrl(text) {
@@ -88,20 +89,41 @@ function extractUrl(text) {
   const bare = text.trim();
   return /^[\w-]+(\.[\w-]+)+\/\S+$/.test(bare) ? `https://${bare}` : bare;
 }
+const isLink = (text) => /^https?:\/\/[^\s/]+\.[^\s/]+/i.test(text);
+
+/** 버튼은 하나다. 칸이 비어 있으면 붙여넣기, 주소가 있으면 찾기를 한다. */
+const canPaste = Boolean(navigator.clipboard?.readText);
+function syncForm() {
+  $('clear').hidden = !input.value;
+  submit.textContent = input.value || !canPaste ? S.find : S.paste;
+}
+
+async function linkFromClipboard() {
+  try {
+    const text = extractUrl(await navigator.clipboard.readText());
+    return isLink(text) ? text : '';
+  } catch {
+    return ''; // 붙여넣기를 허락하지 않았다
+  }
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const url = extractUrl(input.value);
+  const url = extractUrl(input.value) || (canPaste ? await linkFromClipboard() : '');
   input.removeAttribute('aria-invalid');
   if (!url) { sayError('empty'); input.focus(); return; }
+  if (!isLink(url)) { sayError('invalid_url'); return; }
   input.value = url;
-  syncClear();
+  syncForm();
 
   lookup?.abort();
   const mine = (lookup = new AbortController());
   submit.disabled = true;
-  say(S.loading);
-  const slow = setTimeout(() => say(S.loading, S.waking), 7000);
+  input.blur(); // 휴대폰 자판을 내려야 진행 상황이 보인다
+  document.body.classList.add('has-result');
+  scrollTo({ top: 0 });
+  say(S.loading, serverAwake ? S.usual : S.waking, { waiting: true });
+  showResultAd();
   try {
     const info = await post('/api/info', { url }, mine.signal);
     if (lookup !== mine) return;
@@ -109,10 +131,11 @@ form.addEventListener('submit', async (e) => {
     showResult(info, url);
   } catch (err) {
     if (lookup !== mine || err.code === 'aborted') return;
-    if (err.code === 'blocked') loadPlatforms();
+    if (err.code === 'blocked') loadSites();
+    // 앞서 찾은 영상이 없으면 첫 화면으로 돌아간다.
+    document.body.classList.toggle('has-result', !result.hidden);
     sayError(err.code);
   } finally {
-    clearTimeout(slow);
     if (lookup === mine) {
       lookup = null;
       submit.disabled = false;
@@ -120,21 +143,17 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-const syncClear = () => {
-  $('clear').hidden = !input.value;
-  $('paste').hidden = Boolean(input.value) || !navigator.clipboard?.readText;
-};
-input.addEventListener('input', syncClear);
-$('clear').addEventListener('click', () => { input.value = ''; syncClear(); hush(); input.focus(); });
-$('paste').addEventListener('click', async () => {
-  try {
-    input.value = (await navigator.clipboard.readText()).trim();
-    syncClear();
-    if (input.value) form.requestSubmit();
-  } catch {
-    input.focus();
-  }
-});
+input.addEventListener('input', syncForm);
+input.addEventListener('paste', () => setTimeout(() => { if (isLink(extractUrl(input.value))) form.requestSubmit(); }));
+$('clear').addEventListener('click', () => { input.value = ''; syncForm(); hush(); input.focus(); });
+
+// 찾는 동안에도 광고가 보인다. 잇달아 찾을 때마다 새로 부르지는 않는다.
+let adShownAt = 0;
+function showResultAd() {
+  if (Date.now() - adShownAt < 20000) return;
+  adShownAt = Date.now();
+  mountAd($('adResult'))();
+}
 
 // ---------------------------------------------------------------------------
 // 결과
@@ -153,6 +172,8 @@ function nameOf(o) {
   return `MP4 ${o.p}p${o.fps > 30 ? o.fps : ''}`;
 }
 
+const sizeOf = (o) => (o.bytes ? fill(S.approx, { size: formatSize(o.bytes) }) : '');
+
 function thumbnail(info) {
   const box = el('div', { className: 'thumb' });
   if (info.thumbnail) {
@@ -163,44 +184,79 @@ function thumbnail(info) {
   return box;
 }
 
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const playsHevc = isTouch && document.createElement('video').canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') !== '';
+
+/** 큰 버튼 두 개에 넣을 형식. 이 기기에서 열리는 것 중 1080p까지의 가장 좋은 화질과 MP3다. */
+function recommend(outputs) {
+  const ready = outputs.filter((o) => !o.tooLarge);
+  const videos = ready.filter((o) => o.kind === 'video');
+  const usual = videos.filter((o) => !(o.p > 1080));
+  const opens = (o) => !o.codec || o.codec === 'H.264' || (playsHevc && o.codec === 'HEVC');
+  return {
+    video: usual.find(opens) || usual[0] || videos.at(-1),
+    audio: ready.find((o) => o.id === 'mp3') || ready.find((o) => o.kind === 'audio')
+  };
+}
+
+const DOWNLOAD_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+// 진행 상황은 결과가 바뀌어도 남는다. 받는 도중에 다른 영상을 찾아도 취소 버튼이 있어야 한다.
+const jobs = el('div', { className: 'jobs' });
+
+function choice(label, o, main, start) {
+  const button = el('button', { type: 'button', className: `choice${main ? ' primary' : ''}` },
+    el('span', {}, el('b', { textContent: label }), el('small', { textContent: [nameOf(o), sizeOf(o)].filter(Boolean).join(', ') })));
+  button.insertAdjacentHTML('beforeend', DOWNLOAD_ICON);
+  button.addEventListener('click', () => start(o, button));
+  return button;
+}
+
+function outputRow(o, start) {
+  const button = el('button', { type: 'button', className: 'secondary', textContent: S.get, disabled: o.tooLarge });
+  button.setAttribute('aria-label', `${nameOf(o)} ${S.get}`);
+  button.addEventListener('click', () => start(o, button));
+  return el('li', { className: 'output' },
+    el('div', {}, el('strong', { textContent: nameOf(o) }), el('span', { textContent: describe(o) })),
+    el('span', { className: 'size', textContent: sizeOf(o) }), button);
+}
+
 function showResult(info, url) {
   const title = info.title || S.untitled;
   const heading = el('h2', { textContent: title, tabIndex: -1 });
   const meta = el('p', { className: 'meta' },
     ...[info.uploader, info.views ? fill(S.views, { n: info.views.toLocaleString(S.lang) }) : '', info.uploaded].filter(Boolean).map((t) => el('span', { textContent: t })));
-  const list = el('ul', { className: 'outputs' }, ...info.outputs.map((o) => outputRow(o, info, url)));
 
-  // 받는 도중에 다른 영상을 찾아도 진행률과 취소 버튼은 남아 있어야 한다.
-  const running = [...result.querySelectorAll('.job.is-running')];
-  result.replaceChildren(el('div', {}, thumbnail(info), heading, meta), el('div', {}, list, ...running));
+  const start = async (o, button) => {
+    if (needsGate(o) && !(await openGate())) return;
+    startJob(o, title, url, button);
+  };
+  const { video, audio } = recommend(info.outputs);
+  const rest = info.outputs.filter((o) => o !== video && o !== audio);
+  jobs.querySelectorAll('.is-error').forEach((box) => box.remove());
+
+  result.replaceChildren(
+    el('div', { className: 'info' }, thumbnail(info), el('div', {}, heading, meta)),
+    el('div', {},
+      el('div', { className: 'choices' }, video ? choice(S.getVideo, video, true, start) : '', audio ? choice(S.getAudio, audio, !video, start) : ''),
+      jobs,
+      rest.length ? el('details', { className: 'more', open: innerWidth > 1000 || !(video || audio) },
+        el('summary', { textContent: S.more }), el('ul', { className: 'outputs' }, ...rest.map((o) => outputRow(o, start)))) : ''));
   result.hidden = false;
-  document.body.classList.add('has-result');
   scrollTo({ top: 0 });
   heading.focus({ preventScroll: true });
   remember({ url, title, thumbnail: info.thumbnail });
-  $('adResult').replaceChildren();
-  mountResult($('adResult'), S.ad.title, lang);
-}
-
-function outputRow(o, info, url) {
-  const button = el('button', { type: 'button', className: 'primary', textContent: S.get, disabled: o.tooLarge });
-  button.setAttribute('aria-label', `${nameOf(o)} ${S.get}`);
-  const row = el('li', {}, el('div', { className: 'output' },
-    el('div', {}, el('strong', { textContent: nameOf(o) }), el('span', { textContent: describe(o) })),
-    el('span', { className: 'size', textContent: o.bytes ? fill(S.approx, { size: formatSize(o.bytes) }) : '' }),
-    button));
-  button.addEventListener('click', async () => {
-    if (needsGate(o) && !(await openGate())) return;
-    startJob(o, info, url, row, button);
-  });
-  return row;
 }
 
 // ---------------------------------------------------------------------------
 // 내려받기: 서버가 파일을 준비하는 동안 진행률을 보여 주고, 다 되면 저장을 시작한다
 // ---------------------------------------------------------------------------
-function startJob(o, info, url, row, button) {
-  row.querySelector('.job')?.remove();
+const isIos = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+function startJob(o, title, url, button) {
+  const key = `${o.id} ${url}`;
+  const same = [...jobs.children].find((box) => box.dataset.key === key);
+  if (same?.classList.contains('is-running')) return;
+  same?.remove();
   button.disabled = true;
 
   const label = el('b', { role: 'status', textContent: S.job.queued });
@@ -209,9 +265,12 @@ function startJob(o, info, url, row, button) {
   const head = el('i');
   const bar = el('div', { className: 'bar', role: 'progressbar', 'aria-label': nameOf(o), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0 }, head);
   const hint = el('p', { className: 'job-hint', hidden: true });
-  const name = el('p', { className: 'job-name', textContent: `${info.title || S.untitled} (${nameOf(o)})` });
-  const box = el('div', { className: 'job is-running' }, name, el('div', { className: 'job-line' }, label, detail, stop), bar, hint);
-  row.append(box);
+  const box = el('div', { className: 'job is-running' },
+    el('p', { className: 'job-name', textContent: `${title} (${nameOf(o)})` }),
+    el('div', { className: 'job-line' }, label, detail, stop), bar, hint);
+  box.dataset.key = key;
+  jobs.append(box);
+  box.scrollIntoView({ block: 'nearest' });
 
   let id = null;
   let events = null;
@@ -241,6 +300,7 @@ function startJob(o, info, url, row, button) {
     hint.textContent = text;
     hint.hidden = false;
     stop.textContent = S.job.close;
+    stop.className = 'ghost';
   };
   const fail = (code) => {
     if (over) return;
@@ -276,9 +336,11 @@ function startJob(o, info, url, row, button) {
       finish();
       label.textContent = S.job.ready;
       detail.textContent = formatSize(job.bytes);
-      hint.textContent = S.job.readyHint;
+      hint.textContent = isIos && o.kind === 'video' ? S.job.readyIos : S.job.readyHint;
+      bar.remove();
       hint.hidden = false;
       stop.textContent = S.job.again;
+      stop.className = 'secondary';
       stop.removeEventListener('click', dismiss);
       stop.addEventListener('click', saveAgain);
       return save();
@@ -309,7 +371,7 @@ const gate = $('gate');
 const needsGate = (o) => o.id === 'mp3' || o.p >= 1080;
 
 function openGate() {
-  const ad = gateContent(lang);
+  const ad = gateContent();
   if (!ad) return Promise.resolve(true);
   return new Promise((resolve) => {
     let left = ADS_CONFIG.gate.seconds;
@@ -356,7 +418,7 @@ function renderHistory() {
   $('history').hidden = !list.length;
   $('historyList').replaceChildren(...list.map(({ url, title, thumbnail: src }) => el('li', {}, el('button', {
     type: 'button',
-    onclick() { input.value = url; syncClear(); form.requestSubmit(); }
+    onclick() { input.value = url; syncForm(); form.requestSubmit(); }
   },
   /^https:\/\//.test(src) ? el('img', { src, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.replaceWith(el('span', { className: 'blank' })); } }) : el('span', { className: 'blank' }),
   el('b', { textContent: title })))));
@@ -364,31 +426,26 @@ function renderHistory() {
 $('historyClear').addEventListener('click', () => writeHistory([]));
 
 // ---------------------------------------------------------------------------
-// 지금 되는 곳
+// 사이트별 안내. 서버를 막고 있는 사이트는 링크를 넣기 전에 알려 준다
 // ---------------------------------------------------------------------------
-const PLATFORM_NAMES = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
-async function loadPlatforms() {
-  const box = $('platforms');
-  const { platforms } = await request('/api/status').catch(() => ({ platforms: {} }));
-  const known = Object.keys(PLATFORM_NAMES).filter((k) => platforms[k]);
-  box.hidden = !known.length;
-  box.replaceChildren(`${box.dataset.title}: `, ...known.flatMap((k, i) => {
-    const { ok } = platforms[k];
-    return [i ? ', ' : '', el('span', { className: ok ? '' : 'is-blocked' }, `${PLATFORM_NAMES[k]} `, el('b', { textContent: ok ? box.dataset.ok : box.dataset.blocked }))];
-  }));
+async function loadSites() {
+  const list = $('sites');
+  const { platforms } = await request('/api/status').then((status) => { serverAwake = true; return status; }, () => ({ platforms: {} }));
+  for (const item of list.children) {
+    const blocked = platforms[item.dataset.site]?.ok === false;
+    item.classList.toggle('is-blocked', blocked);
+    item.querySelector('span').textContent = blocked ? list.dataset.blocked : list.dataset.help;
+  }
+  return Object.keys(platforms).length;
 }
 
 // ---------------------------------------------------------------------------
 // 시작
 // ---------------------------------------------------------------------------
-syncClear();
+syncForm();
 renderHistory();
+// 카카오톡 같은 앱은 안에 든 브라우저로 링크를 여는데, 거기서는 내려받기가 막힌 경우가 많다.
+$('inApp').hidden = !/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|musical_ly|BytedanceWebview/i.test(navigator.userAgent);
 // 쉬던 서버는 첫 요청에 1분쯤 걸린다. 링크를 복사하는 사이에 미리 깨워 둔다.
-loadPlatforms().then(() => { if ($('platforms').hidden) setTimeout(loadPlatforms, 15000); });
-
-const whenIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 500));
-addEventListener('load', () => whenIdle(() => {
-  startHero($('stage')).catch((err) => console.warn('hero:', err));
-  mountTop($('adTop'), S.ad.title, lang);
-  loadSocialBar();
-}), { once: true });
+loadSites().then((known) => { if (!known) setTimeout(loadSites, 15000); });
+afterLoad(() => startHero($('stage')).catch((err) => console.warn('hero:', err)));

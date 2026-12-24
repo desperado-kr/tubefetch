@@ -12,10 +12,11 @@ Object.assign(process.env, { TEMP: sandbox, TMP: sandbox, TMPDIR: sandbox });
 const log = path.join(sandbox, 'calls.log');
 Object.assign(process.env, {
   NODE_ENV: 'test', FAKE_LOG: log, ABANDONED_MS: '400', YOUTUBE_PAUSE_MS: '0', MAX_READY_BYTES: '30',
+  EXTRA_HOSTS: 'video.example.com', RESEND_SLACK_BYTES: '0',
   YTDLP_PATH: path.join(path.dirname(fileURLToPath(import.meta.url)), 'fake-ytdlp.mjs')
 });
 const { default: app } = await import('../server.js');
-const { createLimiter } = await import('../server/limits.js');
+const { clientIp, createBudget, createLimiter, networkOf } = await import('../server/limits.js');
 const tempDir = path.join(os.tmpdir(), 'tubefetch_temp');
 
 let server;
@@ -31,7 +32,7 @@ const video = (query = '') => `https://video.example.com/watch?n=${Math.random()
 const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : []);
 const callsFor = (url) => calls().filter((a) => a.at(-1) === url);
 const post = async (route, body, headers = {}) => {
-  const res = await fetch(base + route, { method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': `v${++visitor}`, ...headers }, body: JSON.stringify(body) });
+  const res = await fetch(base + route, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base, 'cf-connecting-ip': `v${++visitor}`, ...headers }, body: JSON.stringify(body) });
   return { status: res.status, headers: res.headers, body: await res.json() };
 };
 async function follow(id) {
@@ -143,7 +144,7 @@ test('취소하거나 창을 닫으면 작업과 파일이 사라진다', async 
   const filesOf = (id) => fs.readdirSync(tempDir).filter((f) => f.startsWith(id));
   const cancelled = (await post('/api/jobs', { url: video('slow=3000'), output: 'v1080' })).body.id;
   await wait(300);
-  assert.equal((await fetch(`${base}/api/jobs/${cancelled}`, { method: 'DELETE' })).status, 204);
+  assert.equal((await fetch(`${base}/api/jobs/${cancelled}`, { method: 'DELETE', headers: { Origin: base } })).status, 204);
   assert.equal((await fetch(`${base}/api/jobs/${cancelled}`)).status, 410);
 
   const abandoned = (await post('/api/jobs', { url: video('slow=3000'), output: 'v1080' })).body.id;
@@ -158,7 +159,7 @@ test('진행 중에 취소해도 서버가 멈추지 않는다', async () => {
   const events = await fetch(`${base}/api/jobs/${body.id}/events`);
   const reader = events.body.getReader();
   await reader.read();
-  await fetch(`${base}/api/jobs/${body.id}`, { method: 'DELETE' });
+  await fetch(`${base}/api/jobs/${body.id}`, { method: 'DELETE', headers: { Origin: base } });
   await wait(400);
   assert.equal((await fetch(`${base}/api/status`)).status, 200);
   await reader.cancel();
@@ -204,7 +205,7 @@ test('유튜브가 막힌 것을 확인하면 한동안 다시 묻지 않고 바
   process.env.YOUTUBE_PAUSE_MS = '0';
   const own = await new Promise((resolve) => { const s = paused.listen(0, () => resolve(s)); });
   const ask = async (route, body) => {
-    const res = await fetch(`http://127.0.0.1:${own.address().port}${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch(`http://127.0.0.1:${own.address().port}${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: `http://127.0.0.1:${own.address().port}` }, body: JSON.stringify(body) });
     return [res.status, (await res.json()).code];
   };
   try {
@@ -229,7 +230,7 @@ test('한 사람이 서버를 독차지하지 못한다', async () => {
   assert.equal((await post('/api/jobs', slow(), me)).body.code, 'too_many');
   const other = await post('/api/jobs', slow());
   assert.equal(other.status, 202);
-  for (const { body } of [...jobs, other]) await fetch(`${base}/api/jobs/${body.id}`, { method: 'DELETE' });
+  for (const { body } of [...jobs, other]) await fetch(`${base}/api/jobs/${body.id}`, { method: 'DELETE', headers: { Origin: base } });
 });
 
 test('요청 한도는 방문자마다 따로 센다', async () => {
@@ -240,6 +241,111 @@ test('요청 한도는 방문자마다 따로 센다', async () => {
   assert.equal(limited.body.code, 'rate_limited');
   assert.ok(Number(limited.headers.get('retry-after')) > 0);
   assert.equal((await from('b')).status, 400);
+});
+
+test('다른 사이트의 화면이나 화면 없는 요청은 받지 않는다', async () => {
+  const url = video();
+  for (const Origin of ['https://copycat.example', 'https://tubefetch-rho.vercel.app.copycat.example', 'null', '']) {
+    const res = await post('/api/info', { url }, { Origin });
+    assert.deepEqual([res.status, res.body.code, res.headers.get('access-control-allow-origin')], [403, 'forbidden', null]);
+  }
+  const ours = await post('/api/info', { url }, { Origin: 'https://tubefetch-rho.vercel.app' });
+  assert.deepEqual([ours.status, ours.headers.get('access-control-allow-origin')], [200, 'https://tubefetch-rho.vercel.app']);
+});
+
+test('아는 사이트의 주소만 연다', async () => {
+  for (const url of ['https://example.com/a.mp4', 'https://tiktok.com.evil.example/x', 'https://evil.example/?u=tiktok.com', 'https://nottiktok.com/x']) {
+    assert.equal((await post('/api/info', { url })).body.code, 'unsupported');
+    assert.equal((await post('/api/jobs', { url, output: 'mp3' })).body.code, 'unsupported');
+    assert.equal(callsFor(url).length, 0);
+  }
+  const url = video();
+  await post('/api/info', { url });
+  const args = callsFor(url)[0];
+  assert.match(args[args.indexOf('--use-extractors') + 1], /-generic/);
+});
+
+test('앱의 공유 링크는 진짜 주소로 바꾸고, 다른 곳으로 보내면 따라가지 않는다', async () => {
+  const real = globalThis.fetch;
+  const jump = { good: 'https://www.instagram.com/reel/AAA/?igsh=1', inner: 'http://169.254.169.254/latest', other: 'https://evil.example/x' };
+  globalThis.fetch = (url, options) => {
+    const code = /instagram\.com\/share\/reel\/(\w+)/.exec(url)?.[1];
+    return code ? Promise.resolve(new Response(null, { status: 302, headers: { location: jump[code] } })) : real(url, options);
+  };
+  try {
+    for (const code of Object.keys(jump)) await post('/api/info', { url: `https://www.instagram.com/share/reel/${code}` });
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(callsFor(jump.good).length, 1);
+  assert.equal(callsFor(jump.inner).length + callsFor(jump.other).length, 0);
+});
+
+test('한 사람이 조회 줄을 다 채우지 못한다', async () => {
+  const me = { 'cf-connecting-ip': 'flood' };
+  const mine = Array.from({ length: 5 }, () => post('/api/info', { url: video('wait=300') }, me));
+  const codes = (await Promise.all(mine)).map((r) => r.status);
+  assert.deepEqual([codes.filter((c) => c === 200).length, codes.filter((c) => c === 429).length], [3, 2]);
+  assert.equal((await post('/api/info', { url: video() }, me)).status, 200);
+});
+
+test('줄을 서다 떠난 사람의 영상은 찾지 않는다', async () => {
+  const busy = [post('/api/info', { url: video('wait=500') }), post('/api/info', { url: video('wait=500') })];
+  await wait(50);
+  const url = video();
+  const leave = new AbortController();
+  const left = fetch(`${base}/api/info`, { method: 'POST', signal: leave.signal, headers: { 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify({ url }) });
+  await wait(50);
+  leave.abort();
+  await assert.rejects(left);
+  await Promise.all(busy);
+  await wait(100);
+  assert.equal(callsFor(url).length, 0);
+  assert.equal((await post('/api/info', { url })).status, 200);
+});
+
+test('준비된 파일 하나를 끝없이 되풀이해 받을 수 없다', async () => {
+  const { body } = await post('/api/jobs', { url: video(), output: 'v1080' });
+  await follow(body.id);
+  const file = () => fetch(`${base}/api/jobs/${body.id}/file`).then(async (r) => [r.status, (await r.text()).length]);
+  for (let i = 0; i < 4; i++) assert.deepEqual(await file(), [200, 'file:bv*+ba/b'.length]);
+  assert.equal((await file())[0], 429);
+  assert.equal((await (await fetch(`${base}/api/jobs/${body.id}`)).json()).code, 'quota');
+});
+
+test('하루 전송량을 넘는 파일은 준비하지 않고, 보내지 않은 만큼은 돌려준다', async () => {
+  const me = { 'cf-connecting-ip': 'heavy' };
+  const ask = async (bytes) => {
+    const url = video(`bytes=${bytes}&slow=500`);
+    await post('/api/info', { url });
+    return (await post('/api/jobs', { url, output: 'v1080' }, me)).body;
+  };
+  const first = await ask(400 * 1024 ** 2);
+  assert.equal(first.state, 'queued');
+  assert.equal((await ask(200 * 1024 ** 2)).code, 'quota');
+  await fetch(`${base}/api/jobs/${first.id}`, { method: 'DELETE', headers: { Origin: base } });
+  const again = await ask(200 * 1024 ** 2);
+  assert.equal(again.state, 'queued');
+  await fetch(`${base}/api/jobs/${again.id}`, { method: 'DELETE', headers: { Origin: base } });
+});
+
+test('전송량 한도는 방문자별과 전체를 함께 센다', () => {
+  const budget = createBudget({ windowMs: 60000, total: 100, perVisitor: 60 });
+  assert.equal(budget.take('a', 50), true);
+  assert.equal(budget.take('a', 20), false);
+  assert.equal(budget.take('b', 50), true);
+  assert.equal(budget.take('c', 0), false);
+  budget.charge('b', -50);
+  assert.equal(budget.take('c', 40), true);
+  assert.equal(budget.used, 90);
+});
+
+test('IPv6는 회선 단위로 묶고, 방문자 주소는 짧은 표기와 긴 표기를 같게 본다', () => {
+  assert.equal(networkOf('2001:db8:1:2:aaaa::1'), networkOf('2001:0db8:0001:0002:bbbb:cccc:dddd:eeee'));
+  assert.notEqual(networkOf('2001:db8:1:2::1'), networkOf('2001:db8:1:3::1'));
+  assert.equal(networkOf('::1'), '0:0:0:0::/64');
+  assert.equal(networkOf('::ffff:192.0.2.7'), '192.0.2.7');
+  assert.equal(clientIp({ headers: { 'cf-connecting-ip': '192.0.2.7' }, ip: '10.0.0.1' }), '192.0.2.7');
 });
 
 test('줄이 가득 차 거절된 요청이 다른 사람의 자리를 풀지 않는다', async () => {
@@ -265,7 +371,8 @@ test('화면, 보안 헤더, 없는 주소', async () => {
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /<h1>없는 페이지입니다/);
   assert.equal((await fetch(`${base}/api/nope`)).headers.get('content-type'), 'application/json; charset=utf-8');
-  assert.equal((await post('/api/info', { url: 'A'.repeat(128 * 1024) })).status, 413);
+  assert.equal((await post('/api/info', { url: 'A'.repeat(8 * 1024) })).status, 413);
+  assert.match(home.headers.get('content-security-policy'), /frame-ancestors 'self'/);
 
   const robots = await new Promise((resolve) => http.get(`${base}/`, { headers: { Host: 'tubefetch-0u2r.onrender.com' } }, (res) => { res.resume(); resolve(res.headers['x-robots-tag']); }));
   assert.equal(robots, 'noindex');
@@ -275,6 +382,6 @@ test('화면, 보안 헤더, 없는 주소', async () => {
 test('상태 주소는 비밀 값을 내보내지 않는다', async () => {
   const health = await (await fetch(`${base}/api/health`)).json();
   assert.equal(health.ok, true);
-  assert.equal(health.cookies_configured, false);
+  for (const key of ['cookies_configured', 'proxy_configured', 'node', 'arch']) assert.ok(!(key in health));
   assert.ok(!JSON.stringify(health).includes(tempDir));
 });

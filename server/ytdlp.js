@@ -7,6 +7,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { EXTRACTORS } from './media.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
@@ -14,6 +15,9 @@ const RELEASE = 'https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest
 const ASSET = isWindows ? 'yt-dlp.exe' : process.arch === 'arm64' ? 'yt-dlp_linux_aarch64' : 'yt-dlp_linux';
 const MAX_AGE_DAYS = 7;
 const MAX_STDERR = 64 * 1024;
+const MAX_STDOUT = 16 * 1024 * 1024;
+// yt-dlp는 영상 사이트의 스크립트를 실행한다. 쿠키와 프록시 비밀번호가 든 환경 변수는 넘기지 않는다.
+const childEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('YTDLP_')));
 
 const bundled = path.join(root, 'bin', isWindows ? 'yt-dlp.exe' : 'yt-dlp');
 let binary = process.env.YTDLP_PATH || (fs.existsSync(bundled) ? bundled : null);
@@ -119,7 +123,7 @@ export function getCookieFile() {
 }
 
 function commonArgs(useCookies) {
-  const args = ['--ignore-config', '--no-playlist', '--playlist-items', '1', '--no-warnings', '--retries', '3', '--socket-timeout', '20',
+  const args = ['--ignore-config', '--use-extractors', EXTRACTORS, '--no-playlist', '--playlist-items', '1', '--no-warnings', '--retries', '3', '--socket-timeout', '20',
     '--js-runtimes', 'node', '--remote-components', 'ejs:github'];
   const cookies = useCookies && getCookieFile();
   if (cookies) args.push('--cookies', cookies);
@@ -138,7 +142,7 @@ function exec(command, args, { onLine, signal, timeoutMs }) {
   return new Promise((resolve) => {
     if (signal?.aborted) return resolve({ ok: false, stdout: '', stderr: 'aborted' });
     // 테스트에서는 실행 파일 대신 Node 스크립트를 가리킬 수 있다.
-    const child = /\.m?js$/.test(command) ? spawn(process.execPath, [command, ...args]) : spawn(command, args);
+    const child = /\.m?js$/.test(command) ? spawn(process.execPath, [command, ...args], { env: childEnv }) : spawn(command, args, { env: childEnv });
     let stdout = '';
     let stderr = '';
     let pending = '';
@@ -155,7 +159,10 @@ function exec(command, args, { onLine, signal, timeoutMs }) {
 
     // 한글이 청크 경계에서 깨지지 않도록 스트림 단계에서 디코딩한다.
     child.stdout.setEncoding('utf8').on('data', (chunk) => {
-      if (!onLine) return void (stdout += chunk);
+      if (!onLine) {
+        if (stdout.length + chunk.length > MAX_STDOUT) return stop();
+        return void (stdout += chunk);
+      }
       const lines = (pending + chunk).split('\n');
       pending = lines.pop();
       lines.forEach(onLine);

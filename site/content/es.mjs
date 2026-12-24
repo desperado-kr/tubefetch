@@ -11,24 +11,20 @@ export default {
     skip: 'Ir al contenido', menu: 'Menú', language: 'Idioma', theme: 'Cambiar entre claro y oscuro',
     nav: { how: 'Cómo funciona', formats: 'Formatos', faq: 'Preguntas' },
     otherLang: 'Esta página está disponible en español', otherLangGo: 'Ver en español', close: 'Cerrar',
-    inputLabel: 'Enlace del vídeo', placeholder: 'Pega el enlace del vídeo', paste: 'Pegar', clear: 'Borrar', submit: 'Buscar vídeo',
-    statusTitle: 'Ahora mismo', statusOk: 'funciona', statusBlocked: 'bloquea nuestro servidor',
-    panel: {
-      label: 'Qué conserva cada formato',
-      v1080: 'MP4 1080p', v720: 'MP4 720p', mp3: 'MP3',
-      v1080Text: 'Conserva toda la imagen y el sonido.',
-      v720Text: `Una imagen más pequeña que ocupa un ${Math.round((1 - S.v720 / S.v1080) * 100)} % menos.`,
-      mp3Text: 'Descarta la imagen y conserva el sonido.',
-      note: 'Tamaños de un vídeo de 10 min 35 s. Arrastra para moverte en el tiempo.', play: 'Reproducir', pause: 'Pausar', time: 'Tiempo'
-    },
+    inputLabel: 'Enlace del vídeo', placeholder: 'Pega el enlace del vídeo', paste: 'Pegar enlace', clear: 'Borrar', submit: 'Buscar vídeo',
+    siteHelp: 'Cómo copiarlo', siteBlocked: 'No disponible',
+    sites: { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' },
+    inApp: 'Si abres esta página dentro de otra aplicación, puede que el archivo no se guarde. Ábrela en Chrome o Safari.',
+    scene: { label: 'Vídeo de portada', play: 'Reproducir', pause: 'Pausar', time: 'Tiempo' },
     alt: 'Un bloque formado por fotogramas apilados en orden. Los colores del prado, los árboles y el cielo recorren sus lados en franjas.'
   },
   app: {
-    loading: 'Buscando el vídeo', waking: 'Estamos despertando el servidor. Puede tardar cerca de un minuto.',
-    another: 'Usar otro enlace', get: 'Descargar', views: '{n} visualizaciones', approx: 'unos {size}', unit: '{n} MB', unitGb: '{n} GB',
+    loading: 'Buscando el vídeo', usual: 'Suele tardar entre 10 y 20 segundos.', waking: 'Estamos despertando el servidor. Puede tardar cerca de un minuto.',
+    getVideo: 'Guardar vídeo', getAudio: 'Guardar solo el sonido', more: 'Otras calidades y formatos',
+    get: 'Descargar', views: '{n} visualizaciones', approx: 'unos {size}', unit: '{n} MB', unitGb: '{n} GB',
     untitled: 'Vídeo sin título',
-    row: { original: 'MP4 original', h264: 'Se abre en casi cualquier dispositivo', newer: 'Vídeo {codec}, puede no abrirse en algunos dispositivos', video: 'Imagen y sonido', mp3: 'Convertido a 320 kbps, suena en todas partes', m4a: 'Sonido original, más pequeño que el MP3', tooLarge: 'Supera el límite de 1,5 GB' },
-    job: { queued: 'Esperando turno', working: 'Descargando en el servidor', converting: 'Preparando el archivo', ready: 'La descarga ha empezado', readyHint: 'Mira la carpeta de descargas. Si no ha empezado, pulsa otra vez.', again: 'Guardar archivo', cancel: 'Cancelar', close: 'Cerrar', left: 'quedan {n} s', leftMin: 'quedan {n} min' },
+    row: { original: 'MP4 original', h264: 'Se abre en casi cualquier dispositivo', newer: 'Vídeo {codec}, puede no abrirse en algunos dispositivos', video: 'Imagen y sonido', mp3: 'Convertido a 320 kbps, suena en todas partes', m4a: 'Sonido original, más pequeño que el MP3', tooLarge: 'Supera el límite de 500 MB' },
+    job: { queued: 'Esperando turno', working: 'Descargando en el servidor', converting: 'Preparando el archivo', ready: 'La descarga ha empezado', readyHint: 'Mira la carpeta de descargas. Si no ha empezado, pulsa otra vez.', readyIos: 'Se guarda en Descargas, en la aplicación Archivos. Para pasarlo a Fotos, abre el archivo, pulsa Compartir y elige Guardar vídeo.', again: 'Guardar archivo', cancel: 'Cancelar', close: 'Cerrar', left: 'quedan {n} s', leftMin: 'quedan {n} min' },
     ad: { title: 'Anuncio', wait: 'Empieza en {n} s', skip: 'Empezar ya', cancel: 'Cancelar' },
     history: { title: 'Vídeos recientes', clear: 'Vaciar' },
     retry: 'Reintentar',
@@ -41,11 +37,12 @@ export default {
       no_media: ['No hay ningún vídeo en esta dirección', 'Usa la dirección de la página donde se reproduce el vídeo.'],
       unsupported: ['Este sitio todavía no es compatible', 'Prueba con un enlace de TikTok, Instagram o YouTube.'],
       too_long: ['El vídeo dura más de 3 horas', 'Supera lo que el servidor puede procesar.'],
-      too_large: ['El archivo supera 1,5 GB', 'Elige una resolución más baja.'],
+      too_large: ['El archivo supera 500 MB', 'Elige una resolución más baja.'],
       too_many: ['Ya hay dos archivos en marcha', 'Vuelve a intentarlo cuando termine uno.'],
       rate_limited: ['Demasiadas peticiones', 'Espera un minuto y vuelve a intentarlo.'],
+      quota: ['Se ha alcanzado el límite de descargas de hoy', 'El servicio es gratuito y hay un tope diario de datos. Vuelve a abrirse en menos de 24 horas.'],
       busy: ['El servidor está ocupado', 'Vuelve a intentarlo en un momento.'],
-      gone: ['El archivo ya se ha borrado', 'Los archivos se guardan 10 minutos. Pulsa Descargar otra vez.'],
+      gone: ['El archivo ya se ha borrado', 'Los archivos se guardan 10 minutos. Pulsa otra vez el botón de guardar.'],
       offline: ['No se puede conectar con el servidor', 'Revisa tu conexión y vuelve a intentarlo.'],
       failed: ['No se pudo obtener el vídeo', 'Si sigue fallando, prueba con otra resolución o con otro vídeo.']
     }
@@ -54,8 +51,8 @@ export default {
     title: 'Cómo funciona',
     steps: [
       ['Copia el enlace', 'Pulsa el botón de compartir del vídeo, en la aplicación o en la web, y copia el enlace.'],
-      ['Pégalo', 'Pégalo al principio de esta página. Verás las resoluciones que tiene ese vídeo y cuánto ocupa cada archivo.'],
-      ['Elige el formato', 'Elige MP4 si necesitas la imagen, o MP3 o M4A si solo quieres el sonido.']
+      ['Pégalo', 'Pégalo al principio de esta página y la búsqueda empieza sola. También puedes copiar el enlace y pulsar Pegar enlace.'],
+      ['Guárdalo', 'Pulsa Guardar vídeo o Guardar solo el sonido. Para elegir la calidad, abre la lista de abajo.']
     ],
     guidesTitle: 'Dónde está el enlace en cada sitio'
   },
@@ -75,8 +72,8 @@ export default {
   faq: {
     title: 'Preguntas',
     items: [
-      ['¿Con qué sitios funciona?', 'Con TikTok, con los Reels y las publicaciones de Instagram y con YouTube. También con enlaces directos a archivos MP4 públicos. YouTube bloquea a menudo las peticiones de servidores en la nube, así que no siempre funciona. Cuando está bloqueado, la página te lo dice.'],
-      ['¿Puedo descargar en 1080p o 4K?', 'Hasta la resolución con la que se subió el vídeo. Si el original es 720p, no hay nada mejor que 720p. Los límites son 4K (2160p), 3 horas de vídeo y 1,5 GB por archivo.'],
+      ['¿Con qué sitios funciona?', 'Con TikTok, con los Reels y las publicaciones de Instagram y con YouTube. YouTube bloquea a menudo las peticiones de servidores en la nube, así que no siempre funciona. Cuando está bloqueado, la página te lo dice.'],
+      ['¿Puedo descargar en 1080p o 4K?', 'Hasta la resolución con la que se subió el vídeo. Si el original es 720p, no hay nada mejor que 720p. Los límites son 4K (2160p), 3 horas de vídeo y 500 MB por archivo.'],
       ['¿Hay que instalar algo o registrarse?', 'No. Funciona en el navegador del ordenador y del móvil, y es gratis. Los anuncios de la página pagan el servidor.'],
       ['¿Dónde se guarda el archivo?', 'En el ordenador y en Android, en la carpeta de descargas del navegador. En el iPhone, en Descargas dentro de la aplicación Archivos. Desde ahí, pulsa Compartir y Guardar vídeo para pasarlo a Fotos.'],
       ['¿Guardáis algún registro?', 'Los archivos se borran en menos de 10 minutos. La lista de vídeos recientes se guarda solo en tu navegador. Los enlaces que pides pueden aparecer en los registros del servidor que usamos para encontrar errores.'],
@@ -98,7 +95,7 @@ export default {
       h1: 'Cómo guardar un vídeo de TikTok como archivo',
       lead: 'Copia el enlace desde el botón de compartir de TikTok y pégalo en TubeFetch para obtener un MP4 o un MP3. Si el vídeo es público, no hace falta iniciar sesión.',
       sections: [
-        { h: 'Copia el enlace', steps: ['Abre el vídeo en la aplicación de TikTok y pulsa la flecha (Compartir) abajo a la derecha.', 'Pulsa Copiar enlace. En el ordenador puedes copiar la dirección de la barra del navegador.', 'Pégalo en TubeFetch y pulsa Buscar vídeo.'], p: ['Las direcciones cortas que empiezan por vm.tiktok.com o vt.tiktok.com también sirven.'] },
+        { h: 'Copia el enlace', steps: ['Abre el vídeo en la aplicación de TikTok y pulsa la flecha (Compartir) abajo a la derecha.', 'Pulsa Copiar enlace. En el ordenador puedes copiar la dirección de la barra del navegador.', 'Pégalo en TubeFetch y la búsqueda empieza sola.'], p: ['Las direcciones cortas que empiezan por vm.tiktok.com o vt.tiktok.com también sirven.'] },
         { h: 'Qué resolución elegir', p: ['Las resoluciones altas de TikTok a veces solo existen en vídeo HEVC. Los iPhone y los Android recientes lo reproducen, pero el reproductor de Windows puede pedir un códec adicional.', 'Si necesitas un archivo que se abra en cualquier parte, elige la resolución que indica H.264. El número es menor, pero basta para la pantalla del móvil.', 'El archivo no lleva el logotipo de TikTok que añade la aplicación al guardar. Aun así, necesitas permiso para volver a publicar el vídeo de otra persona.'] },
         { h: 'Solo el sonido', p: ['Elige MP3 o M4A para extraer exactamente lo que se oye en el vídeo, también las voces y no solo la música de fondo.'] },
         { h: 'Cuando no funciona', p: ['No se pueden guardar vídeos de cuentas privadas, con restricción de edad o ya borrados. Si el enlace te pide iniciar sesión al abrirlo, TubeFetch tampoco podrá abrirlo.'] }
@@ -111,7 +108,7 @@ export default {
       h1: 'Cómo guardar un Reel de Instagram como archivo',
       lead: 'Copia el enlace desde el menú de compartir del Reel y pégalo en TubeFetch para obtener un MP4. La publicación tiene que ser pública, es decir, visible sin iniciar sesión.',
       sections: [
-        { h: 'Copia el enlace', steps: ['Pulsa el avión de papel (Compartir) en el Reel o la publicación.', 'Pulsa Copiar enlace. En el ordenador, abre la publicación y copia la dirección de la barra del navegador.', 'Pégalo en TubeFetch y pulsa Buscar vídeo.'], p: ['La dirección debe empezar por instagram.com/reel/ o instagram.com/p/. Si la publicación tiene varios vídeos, se guarda el primero.'] },
+        { h: 'Copia el enlace', steps: ['Pulsa el avión de papel (Compartir) en el Reel o la publicación.', 'Pulsa Copiar enlace. En el ordenador, abre la publicación y copia la dirección de la barra del navegador.', 'Pégalo en TubeFetch y la búsqueda empieza sola.'], p: ['La dirección debe empezar por instagram.com/reel/ o instagram.com/p/. Si la publicación tiene varios vídeos, se guarda el primero.'] },
         { h: 'Qué no se puede guardar', p: ['Las publicaciones de cuentas privadas y las historias solo las ve quien ha iniciado sesión, así que no se pueden guardar. TubeFetch nunca te pide una cuenta de Instagram. Desconfía de los sitios parecidos que quieren tu contraseña.', 'Instagram también bloquea durante un rato cuando recibe muchas peticiones seguidas. Si una publicación pública dice que requiere iniciar sesión, prueba otra vez en unos minutos.'] },
         { h: 'Si el Reel es tuyo, usa la aplicación', p: ['Es más rápido guardar tus propios Reels desde el menú de la aplicación de Instagram. La música que añadiste al publicar puede desaparecer por motivos de licencia.'] }
       ]
@@ -123,7 +120,7 @@ export default {
       h1: 'Guardar vídeos de YouTube y qué hacer cuando falla',
       lead: 'Pega un enlace de YouTube para obtener un MP4 o un MP3. No siempre funciona, porque YouTube bloquea a menudo los servidores en la nube. Cuando ocurre, la página lo indica.',
       sections: [
-        { h: 'Copia el enlace', steps: ['Pulsa Compartir debajo del vídeo y copia el enlace.', 'Pégalo en TubeFetch y pulsa Buscar vídeo.', 'Elige en la lista una resolución o un formato de sonido.'], p: ['Sirven las direcciones de youtube.com/watch, youtu.be, Shorts y directos ya emitidos. Si la dirección incluye una lista de reproducción, se guarda solo el vídeo que estaba abierto.'] },
+        { h: 'Copia el enlace', steps: ['Pulsa Compartir debajo del vídeo y copia el enlace.', 'Pégalo en TubeFetch y la búsqueda empieza sola.', 'Pulsa Guardar vídeo o Guardar solo el sonido.'], p: ['Sirven las direcciones de youtube.com/watch, youtu.be, Shorts y directos ya emitidos. Si la dirección incluye una lista de reproducción, se guarda solo el vídeo que estaba abierto.'] },
         { h: 'Por qué tardan más las resoluciones altas', p: ['YouTube guarda la mayoría de las resoluciones con la imagen y el sonido por separado. Normalmente solo el 360p viene en un único archivo. Si eliges 1080p, el servidor obtiene las dos partes y las une. La calidad no cambia, solo tarda un poco más.'] },
         { h: 'Cuando el servidor está bloqueado', p: ['YouTube pide iniciar sesión cuando la petición viene de un centro de datos y no de una casa o una oficina. TubeFetch funciona en un centro de datos, y por eso le ocurre. No es un problema de tu enlace ni de tu dispositivo, y a veces se resuelve solo.'] },
         { h: 'Si el vídeo es tuyo', p: ['Abre la lista Contenido en YouTube Studio, abre el menú junto al vídeo y elige Descargar. Para exportar muchos vídeos a la vez, selecciona YouTube en Google Takeout.'] }
