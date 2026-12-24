@@ -1,12 +1,16 @@
 {
-  "name": "youtube-downloader",
-  "version": "1.0.0",
-  "description": "Fast, high-quality YouTube Video and MP3 Audio Downloader Web App",
+  "name": "tubefetch",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Web tool that saves a video link as MP4, MP3 or M4A",
   "main": "server.js",
   "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.js",
-    "test": "node test_app.js && node test_edge.js && node test_ads.js && node test_i18n_theme.js && node test_all_fixes.js && node test_seo_neo.js && node test_security.js",
+    "build": "node site/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "update-ytdlp": "node scripts/install-ytdlp.js --force",
     "postinstall": "node scripts/install-ytdlp.js"
   },
   "dependencies": {
