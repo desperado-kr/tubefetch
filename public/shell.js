@@ -1,4 +1,17 @@
-// 모든 페이지에서 쓰는 작은 동작: 밝기 바꾸기, 언어 메뉴 닫기, 다른 언어 안내.
+// 모든 페이지에서 쓰는 작은 동작: 밝기 바꾸기, 언어 메뉴 닫기, 다른 언어 안내, 광고.
+import { loadSocialBar, mountPageAds } from './ads-config.js';
+
+/** 본문이 다 그려진 다음에 실행한다. */
+export function afterLoad(fn) {
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 500));
+  if (document.readyState === 'complete') idle();
+  else addEventListener('load', idle, { once: true });
+}
+
+if (document.querySelector('[data-ad]')) {
+  const loaders = mountPageAds();
+  afterLoad(() => { loaders.forEach((load) => load()); loadSocialBar(); });
+}
 
 document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
   const root = document.documentElement;

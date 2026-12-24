@@ -3,7 +3,7 @@
 import { isIP } from 'node:net';
 
 export const MAX_DURATION_SECONDS = 3 * 3600;
-export const MAX_FILE_BYTES = 1.5 * 1024 ** 3;
+export const MAX_FILE_BYTES = 500 * 1024 ** 2;
 const MAX_URL_LENGTH = 2048;
 
 function isPrivateIPv4(ip) {
@@ -62,6 +62,14 @@ export function platformOf(url) {
   if (onHost(url, 'instagram.com')) return 'instagram';
   return 'other';
 }
+
+/**
+ * 아는 사이트만 연다. 아무 주소나 받으면 이 서버가 남의 파일을 대신 받아 주는 통로가 되고,
+ * 내부 주소로 넘기는 링크에도 속는다. 사이트를 늘리려면 EXTRA_HOSTS에 도메인을 쉼표로 적는다.
+ */
+const EXTRA_HOSTS = (process.env.EXTRA_HOSTS || '').toLowerCase().split(',').map((h) => h.trim()).filter(Boolean);
+export const EXTRACTORS = EXTRA_HOSTS.length ? 'default,-generic' : 'youtube.*,tiktok.*,vm\\.tiktok,instagram.*';
+export const isSupported = (url) => platformOf(url) !== 'other' || onHost(url, ...EXTRA_HOSTS);
 
 /** 같은 영상의 여러 주소 표기(youtu.be, shorts, m.youtube.com)를 한 키로 모은다. */
 export function cacheKeyOf(url) {
@@ -168,6 +176,8 @@ export function classifyFailure(text) {
   const t = String(text || '');
   if (/not a bot|failed to extract any player response|HTTP Error 4(03|29)|too many requests/i.test(t)) return 'blocked';
   if (/rate-?limit|login required|log ?in|private|members-only|confirm your age|age-restricted|account credentials|cookies/i.test(t)) return 'restricted';
+  // 아는 사이트지만 영상 페이지가 아닌 경우다. 기한이 지난 짧은 링크도 첫 화면으로 넘어가 여기에 걸린다.
+  if (/no suitable extractor/i.test(t)) return 'no_media';
   if (/unsupported url/i.test(t)) return 'unsupported';
   if (/unavailable|removed|does not exist|no video|HTTP Error 4(04|10)|failed to resolve|getaddrinfo/i.test(t)) return 'not_found';
   return 'failed';

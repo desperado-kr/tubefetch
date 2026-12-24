@@ -35,7 +35,7 @@
 <link rel="preload" href="/fonts/text-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script>(function(){try{var t=localStorage.getItem('tubefetch_theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})()</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://tubefetch-rho.vercel.app/#site","name":"TubeFetch","url":"https://tubefetch-rho.vercel.app/","inLanguage":["ko","en","ja","zh-Hans","es"]},{"@type":"WebApplication","@id":"https://tubefetch-rho.vercel.app/#app","name":"TubeFetch","url":"https://tubefetch-rho.vercel.app/en/","description":"Paste a TikTok, Instagram Reels or YouTube link and save it as an MP4 video or MP3 audio file. Works in the browser with no install and no account.","inLanguage":"en","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["MP4 1080p: Picture, sound (Watching on a large screen)","MP4 720p: Picture, sound (Keeping on a phone)","MP3 320 kbps: Sound (Car stereos and players that only read MP3)","M4A: Sound (Almost everything else)"],"dateModified":"2026-12-24"},{"@type":"FAQPage","@id":"https://tubefetch-rho.vercel.app/en/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Which sites work?","acceptedAnswer":{"@type":"Answer","text":"TikTok, Instagram Reels and posts, and YouTube. Direct links to public MP4 files work too. YouTube often blocks requests from cloud servers, so it does not always work. When it is blocked, the page tells you."}},{"@type":"Question","name":"Can I get 1080p or 4K?","acceptedAnswer":{"@type":"Answer","text":"You can get up to the resolution the video was uploaded in. If the original is 720p, 720p is the best there is. The limits are 4K (2160p), 3 hours of video and 1.5 GB per file."}},{"@type":"Question","name":"Do I need to install anything or sign up?","acceptedAnswer":{"@type":"Answer","text":"No. It runs in the browser on computers and phones, and it is free. The ads on the page pay for the server."}},{"@type":"Question","name":"Where does the file go?","acceptedAnswer":{"@type":"Answer","text":"On a computer or Android phone it goes to the browser’s downloads folder. On an iPhone it goes to Downloads in the Files app. From there, tap Share and then Save Video to move it to Photos."}},{"@type":"Question","name":"Do you keep a record?","acceptedAnswer":{"@type":"Answer","text":"Files are deleted within 10 minutes. The list of recent videos is stored only in your browser. The links you request can appear in server logs that are used to find errors."}},{"@type":"Question","name":"What about copyright?","acceptedAnswer":{"@type":"Answer","text":"Only save videos you have the right to save, such as your own uploads, Creative Commons videos, or videos the owner said you can download. Rules on private copies differ from country to country, and many sites forbid downloading in their terms. Reposting or selling someone else’s video infringes their rights."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://tubefetch-rho.vercel.app/#site","name":"TubeFetch","url":"https://tubefetch-rho.vercel.app/","inLanguage":["ko","en","ja","zh-Hans","es"]},{"@type":"WebApplication","@id":"https://tubefetch-rho.vercel.app/#app","name":"TubeFetch","url":"https://tubefetch-rho.vercel.app/en/","description":"Paste a TikTok, Instagram Reels or YouTube link and save it as an MP4 video or MP3 audio file. Works in the browser with no install and no account.","inLanguage":"en","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["MP4 1080p: Picture, sound (Watching on a large screen)","MP4 720p: Picture, sound (Keeping on a phone)","MP3 320 kbps: Sound (Car stereos and players that only read MP3)","M4A: Sound (Almost everything else)"],"dateModified":"2026-12-24"},{"@type":"FAQPage","@id":"https://tubefetch-rho.vercel.app/en/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Which sites work?","acceptedAnswer":{"@type":"Answer","text":"TikTok, Instagram Reels and posts, and YouTube. YouTube often blocks requests from cloud servers, so it does not always work. When it is blocked, the page tells you."}},{"@type":"Question","name":"Can I get 1080p or 4K?","acceptedAnswer":{"@type":"Answer","text":"You can get up to the resolution the video was uploaded in. If the original is 720p, 720p is the best there is. The limits are 4K (2160p), 3 hours of video and 500 MB per file."}},{"@type":"Question","name":"Do I need to install anything or sign up?","acceptedAnswer":{"@type":"Answer","text":"No. It runs in the browser on computers and phones, and it is free. The ads on the page pay for the server."}},{"@type":"Question","name":"Where does the file go?","acceptedAnswer":{"@type":"Answer","text":"On a computer or Android phone it goes to the browser’s downloads folder. On an iPhone it goes to Downloads in the Files app. From there, tap Share and then Save Video to move it to Photos."}},{"@type":"Question","name":"Do you keep a record?","acceptedAnswer":{"@type":"Answer","text":"Files are deleted within 10 minutes. The list of recent videos is stored only in your browser. The links you request can appear in server logs that are used to find errors."}},{"@type":"Question","name":"What about copyright?","acceptedAnswer":{"@type":"Answer","text":"Only save videos you have the right to save, such as your own uploads, Creative Commons videos, or videos the owner said you can download. Rules on private copies differ from country to country, and many sites forbid downloading in their terms. Reposting or selling someone else’s video infringes their rights."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -74,49 +74,42 @@
 <label class="sr" for="url">Video link</label>
 <div class="field">
 <input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a video link" aria-describedby="message">
-<button type="button" class="ghost" id="paste">Paste</button>
 <button type="button" class="icon-button" id="clear" aria-label="Clear" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
 </div>
 <button type="submit" class="primary" id="submit">Find video</button>
 </form>
 <div id="message" class="message" role="status" hidden></div>
-<p class="platforms" id="platforms" data-title="Right now" data-ok="working" data-blocked="blocking our server" hidden></p>
+<p class="notice" id="inApp" hidden>Files may not save while this page is open inside another app. Open it in Chrome or Safari.</p>
+<ul class="sites" id="sites" data-help="How to copy" data-blocked="Not working now">
+<li data-site="tiktok"><a href="/en/guide/tiktok/"><b>TikTok</b><span>How to copy</span></a></li>
+<li data-site="instagram"><a href="/en/guide/instagram/"><b>Instagram</b><span>How to copy</span></a></li>
+<li data-site="youtube"><a href="/en/guide/youtube/"><b>YouTube</b><span>How to copy</span></a></li>
+</ul>
 </div>
-<div class="hero-panel" role="group" aria-label="What each format keeps">
-<div class="modes">
-<button type="button" data-mode="v1080" aria-pressed="true">MP4 1080p</button>
-<button type="button" data-mode="v720" aria-pressed="false">MP4 720p</button>
-<button type="button" data-mode="mp3" aria-pressed="false">MP3</button>
-</div>
-<p class="mode-text" data-for="v1080"><strong>279 MB</strong>Keeps the full picture and the sound.</p>
-<p class="mode-text" data-for="v720" hidden><strong>162 MB</strong>A smaller picture that takes 42% less space.</p>
-<p class="mode-text" data-for="mp3" hidden><strong>24 MB</strong>Drops the picture and keeps the sound.</p>
-<div class="transport">
+<div class="scene-controls" role="group" aria-label="Opening video">
 <button type="button" class="icon-button" data-play="Play" data-pause="Pause" data-state="paused" aria-label="Play"><svg class="icon on-paused" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="icon on-playing" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16"/></svg></button>
 <input type="range" min="0" max="28" step="0.04" value="5.2" aria-label="Time">
 <output data-clock>00:00:05:06</output>
-</div>
-<p class="fine">Sizes for a 10 min 35 s video. Drag to move through time.</p>
 </div>
 </div>
 </section>
 
 <section class="wrap result" id="result" hidden></section>
-<div class="wrap ad" id="adResult" hidden></div>
+<div class="ad" data-ad="result" data-ad-label="Ad" id="adResult" data-ad-later hidden></div>
 
 <section class="wrap history" id="history" hidden>
 <div class="history-head"><h2>Recent videos</h2><button type="button" class="ghost" id="historyClear">Clear</button></div>
 <ul id="historyList"></ul>
 </section>
 
-<div class="wrap ad" id="adTop" hidden></div>
+<div class="ad" data-ad="top" data-ad-label="Ad" hidden></div>
 
 <section class="wrap section" id="how">
 <h2>How it works</h2>
 <ol class="steps">
 <li><h3>Copy the link</h3><p>Tap the share button on the video, in the app or on the site, and copy the link.</p></li>
-<li><h3>Paste it</h3><p>Paste it at the top of this page. You will see the resolutions that video really has and how big each file is.</p></li>
-<li><h3>Pick a format</h3><p>Choose MP4 if you need the picture. Choose MP3 or M4A if you only need the sound.</p></li>
+<li><h3>Paste it</h3><p>Paste it at the top of this page and the search starts by itself. You can also copy the link and press Paste link.</p></li>
+<li><h3>Save it</h3><p>Press Save video or Save sound only. Open the list below them to choose a resolution yourself.</p></li>
 </ol>
 <h3 class="rows-title">Where to find the link on each site</h3>
 <ul class="guide-rows">
@@ -146,16 +139,18 @@
 </div>
 </section>
 
+<div class="ad" data-ad="middle" data-ad-label="Ad" hidden></div>
+
 <section class="wrap section faq" id="faq">
 <h2>Questions</h2>
 <div>
 <details open>
 <summary><h3>Which sites work?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
-<p>TikTok, Instagram Reels and posts, and YouTube. Direct links to public MP4 files work too. YouTube often blocks requests from cloud servers, so it does not always work. When it is blocked, the page tells you.</p>
+<p>TikTok, Instagram Reels and posts, and YouTube. YouTube often blocks requests from cloud servers, so it does not always work. When it is blocked, the page tells you.</p>
 </details>
 <details>
 <summary><h3>Can I get 1080p or 4K?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
-<p>You can get up to the resolution the video was uploaded in. If the original is 720p, 720p is the best there is. The limits are 4K (2160p), 3 hours of video and 1.5 GB per file.</p>
+<p>You can get up to the resolution the video was uploaded in. If the original is 720p, 720p is the best there is. The limits are 4K (2160p), 3 hours of video and 500 MB per file.</p>
 </details>
 <details>
 <summary><h3>Do I need to install anything or sign up?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
@@ -196,7 +191,7 @@
 <div id="gateAd"></div>
 <div class="gate-actions"><button type="button" class="ghost" id="gateCancel">Cancel</button><button type="button" class="primary" id="gateSkip" autofocus>Start now</button></div>
 </dialog>
-<script type="application/json" id="strings">{"lang":"en","api":"https://tubefetch-0u2r.onrender.com","loading":"Looking up the video","waking":"Waking the server up. This can take about a minute.","another":"Use another link","get":"Get file","views":"{n} views","approx":"about {size}","unit":"{n} MB","unitGb":"{n} GB","untitled":"Untitled video","row":{"original":"Original MP4","h264":"Plays on almost any device","newer":"{codec} video, may not play on some devices","video":"Picture and sound","mp3":"Converted to 320 kbps, plays anywhere","m4a":"Original sound, smaller than the MP3","tooLarge":"Over the 1.5 GB limit"},"job":{"queued":"Waiting for a free slot","working":"Fetching","converting":"Packing the file","ready":"Saving has started","readyHint":"Check your downloads folder. If nothing happened, press the button again.","again":"Save file","cancel":"Cancel","close":"Close","left":"{n} s left","leftMin":"{n} min left"},"ad":{"title":"Ad","wait":"Starts in {n} s","skip":"Start now","cancel":"Cancel"},"history":{"title":"Recent videos","clear":"Clear"},"retry":"Try again","errors":{"empty":["Add a link first","Copy the address of a video and paste it here."],"invalid_url":["That is not a video link","Paste an address that starts with https://."],"blocked":["The video site is blocking our server","Your link is fine. YouTube often refuses requests from cloud servers. It sometimes clears up, so try again later."],"restricted":["This video needs a login","Private and age-restricted videos cannot be saved here."],"not_found":["Video not found","It may have been deleted or moved."],"no_media":["There is no video at this address","Use the address of the page where the video plays."],"unsupported":["This site is not supported yet","Try a TikTok, Instagram or YouTube link."],"too_long":["This video is over 3 hours","That is longer than the server can handle."],"too_large":["The file is over 1.5 GB","Pick a lower resolution."],"too_many":["Two files are already in progress","Try again when one of them is done."],"rate_limited":["Too many requests","Try again in a minute."],"busy":["The server is busy","Try again in a moment."],"gone":["The file has been removed","Files are kept for 10 minutes. Press Get file again."],"offline":["Could not reach the server","Check your connection and try again."],"failed":["Could not fetch the video","If it keeps failing, try another resolution or another video."]},"close":"Close"}</script>
+<script type="application/json" id="strings">{"lang":"en","api":"https://tubefetch-0u2r.onrender.com","loading":"Looking up the video","usual":"This usually takes 10 to 20 seconds.","waking":"Waking the server up. This can take about a minute.","getVideo":"Save video","getAudio":"Save sound only","more":"Other sizes and formats","get":"Get file","views":"{n} views","approx":"about {size}","unit":"{n} MB","unitGb":"{n} GB","untitled":"Untitled video","row":{"original":"Original MP4","h264":"Plays on almost any device","newer":"{codec} video, may not play on some devices","video":"Picture and sound","mp3":"Converted to 320 kbps, plays anywhere","m4a":"Original sound, smaller than the MP3","tooLarge":"Over the 500 MB limit"},"job":{"queued":"Waiting for a free slot","working":"Fetching","converting":"Packing the file","ready":"Saving has started","readyHint":"Check your downloads folder. If nothing happened, press the button again.","readyIos":"It is under Downloads in the Files app. To move it to Photos, open the file, tap Share, then Save Video.","again":"Save file","cancel":"Cancel","close":"Close","left":"{n} s left","leftMin":"{n} min left"},"ad":{"title":"Ad","wait":"Starts in {n} s","skip":"Start now","cancel":"Cancel"},"history":{"title":"Recent videos","clear":"Clear"},"retry":"Try again","errors":{"empty":["Add a link first","Copy the address of a video and paste it here."],"invalid_url":["That is not a video link","Paste an address that starts with https://."],"blocked":["The video site is blocking our server","Your link is fine. YouTube often refuses requests from cloud servers. It sometimes clears up, so try again later."],"restricted":["This video needs a login","Private and age-restricted videos cannot be saved here."],"not_found":["Video not found","It may have been deleted or moved."],"no_media":["There is no video at this address","Use the address of the page where the video plays."],"unsupported":["This site is not supported yet","Try a TikTok, Instagram or YouTube link."],"too_long":["This video is over 3 hours","That is longer than the server can handle."],"too_large":["The file is over 500 MB","Pick a lower resolution."],"too_many":["Two files are already in progress","Try again when one of them is done."],"rate_limited":["Too many requests","Try again in a minute."],"quota":["Today’s download limit has been reached","The service is free, so there is a daily cap on how much it can send. It opens again within 24 hours."],"busy":["The server is busy","Try again in a moment."],"gone":["The file has been removed","Files are kept for 10 minutes. Press the save button again."],"offline":["Could not reach the server","Check your connection and try again."],"failed":["Could not fetch the video","If it keeps failing, try another resolution or another video."]},"close":"Close","paste":"Paste link","find":"Find video"}</script>
 <script type="application/json" id="languages">{"ko":{"text":"이 페이지를 한국어로 볼 수 있습니다","go":"한국어로 보기","close":"닫기","href":"/"},"en":{"text":"This page is available in English","go":"View in English","close":"Close","href":"/en/"},"ja":{"text":"このページは日本語でも読めます","go":"日本語で見る","close":"閉じる","href":"/ja/"},"zh":{"text":"本页面有简体中文版","go":"查看中文版","close":"关闭","href":"/zh/"},"es":{"text":"Esta página está disponible en español","go":"Ver en español","close":"Cerrar","href":"/es/"}}</script>
 <script type="module" src="/app.js"></script>
 </body>

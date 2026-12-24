@@ -1,16 +1,18 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express from 'express';
-import { clientIp, createLimiter, createRateLimit } from './server/limits.js';
+import { clientIp, createBudget, createLimiter, createRateLimit } from './server/limits.js';
 import {
-  MAX_DURATION_SECONDS, OUTPUT_ID, buildOutputs, cacheKeyOf, classifyFailure, downloadArgs, extOf,
-  normalizeMediaUrl, platformOf, safeFilename
+  MAX_DURATION_SECONDS, MAX_FILE_BYTES, OUTPUT_ID, buildOutputs, cacheKeyOf, classifyFailure, downloadArgs, extOf,
+  isSupported, normalizeMediaUrl, platformOf, safeFilename
 } from './server/media.js';
 import { getCookieFile, probeBinary, refreshYtDlp, runYtDlp, ytDlpVersion } from './server/ytdlp.js';
+import { SITE } from './site/config.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const publicDir = path.join(path.dirname(__filename), 'public');
@@ -21,21 +23,39 @@ fs.mkdirSync(tempDir, { recursive: true });
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+app.set('query parser', false); // 주소 뒤의 값은 쓰지 않는다. 쓰지 않는 해석기를 공격 통로로 남기지 않는다.
 
 app.use((req, res, next) => {
   res.set({
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Content-Security-Policy': "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
   });
   if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   // 같은 화면이 백엔드 주소로도 열린다. 검색에는 실제 사이트 주소만 나오게 한다.
   if (req.hostname.endsWith('.onrender.com')) res.set('X-Robots-Tag', 'noindex');
   next();
 });
-app.use(cors());
-app.use(express.json({ limit: '64kb' }));
+
+// 우리 사이트에서 온 요청인지. 다른 사이트가 이 서버를 자기 것처럼 붙여 쓰면 전송량이 그쪽으로 나간다.
+const ORIGINS = new Set([SITE, ...(process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean)]);
+const isOurs = (req) => {
+  const origin = req.get('origin') || '';
+  return ORIGINS.has(origin) || origin.endsWith(`://${req.get('host')}`);
+};
+app.use(cors((req, done) => done(null, { origin: isOurs(req), methods: ['GET', 'POST', 'DELETE'], maxAge: 86400 })));
+app.use('/api', createRateLimit({ windowMs: 60000, max: 120 }), (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || isOurs(req)) return next();
+  fail(res, 'forbidden');
+});
+app.use(express.json({ limit: '4kb' }));
+
+// 화면은 Vercel이 보낸다. 백엔드 주소로 그림과 글꼴을 되풀이해 받아 가면 전송량만 줄어든다.
+if (process.env.RENDER) {
+  app.use((req, res, next) => (req.path.startsWith('/api/') ? next() : res.redirect(302, SITE + req.path)));
+}
 app.use(express.static(publicDir));
 
 // ---------------------------------------------------------------------------
@@ -45,8 +65,11 @@ const ERRORS = {
   invalid_url: [400, '올바른 영상 주소(http/https)를 입력해 주세요.'],
   invalid_output: [400, '받을 수 없는 형식입니다.'],
   too_long: [400, '3시간이 넘는 영상은 받을 수 없습니다.'],
-  too_large: [400, '1.5GB가 넘는 파일은 받을 수 없습니다. 더 낮은 화질을 골라 주세요.'],
+  too_large: [400, '500MB가 넘는 파일은 받을 수 없습니다. 더 낮은 화질을 골라 주세요.'],
   too_many: [429, '동시에 두 개까지만 준비할 수 있습니다.'],
+  rate_limited: [429, '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.'],
+  quota: [429, '하루에 보낼 수 있는 양을 다 썼습니다. 24시간 안에 다시 열립니다.'],
+  forbidden: [403, '이 사이트의 화면에서만 쓸 수 있습니다.'],
   gone: [410, '파일이 지워졌습니다. 다시 준비해 주세요.'],
   not_found: [404, '영상을 찾을 수 없습니다.'],
   restricted: [422, '로그인해야 볼 수 있거나 비공개인 영상입니다.'],
@@ -95,11 +118,29 @@ function cachedInfo(key) {
   return hit.info;
 }
 
+/**
+ * 앱이 만드는 공유 링크 가운데 yt-dlp가 모르는 모양이 있다. 진짜 주소로 한 번만 따라간다.
+ * 어디로 보내는지는 상대가 정하므로, 아는 사이트가 아니면 따라가지 않는다.
+ */
+const SHARE_LINK = /^https?:\/\/((www\.)?instagram\.com\/share\/|m\.tiktok\.com\/v\/)/i;
+async function followShareLink(url) {
+  if (!SHARE_LINK.test(url)) return url;
+  try {
+    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
+    await res.body?.cancel();
+    const next = normalizeMediaUrl(new URL(res.headers.get('location') || url, url).href);
+    return next && platformOf(next) === platformOf(url) ? next : url;
+  } catch {
+    return url;
+  }
+}
+
 /** 유튜브가 기본 방식을 막았을 때 안드로이드 앱 방식으로는 열리는 영상이 있어 한 번 더 시도한다. */
-async function runForPlatform(platform, args, options) {
-  const first = await runYtDlp(args, { useCookies: platform === 'youtube', ...options });
-  if (first.ok || platform !== 'youtube' || options?.signal?.aborted || classifyFailure(first.stderr) !== 'blocked') return first;
-  const second = await runYtDlp(['--extractor-args', 'youtube:player_client=android', ...args], options);
+async function runForPlatform(platform, options, url, runOptions) {
+  const args = [...options, '--', await followShareLink(url)];
+  const first = await runYtDlp(args, { useCookies: platform === 'youtube', ...runOptions });
+  if (first.ok || platform !== 'youtube' || runOptions?.signal?.aborted || classifyFailure(first.stderr) !== 'blocked') return first;
+  const second = await runYtDlp(['--extractor-args', 'youtube:player_client=android', ...args], runOptions);
   return second.ok ? second : first;
 }
 
@@ -121,19 +162,23 @@ function toInfo(raw, platform) {
   };
 }
 
-/** 같은 영상을 동시에 여러 명이 물어봐도 영상 사이트에는 한 번만 묻는다. */
+/**
+ * 같은 영상을 동시에 여러 명이 물어봐도 영상 사이트에는 한 번만 묻는다.
+ * gone은 기다리던 사람이 모두 떠났을 때 쓴다. 아직 줄에 있으면 빠지고, 이미 시작했으면 끝까지 해서 저장해 둔다.
+ */
 function loadInfo(url) {
   const key = cacheKeyOf(url);
   if (inFlight.has(key)) return inFlight.get(key);
   const platform = platformOf(url);
+  const gone = new AbortController();
 
-  if (isPaused(platform)) return Promise.reject(blockedError());
+  if (isPaused(platform)) throw blockedError();
 
   const extract = () => infoLimiter.run(async () => {
     // 줄을 서 있는 동안 앞사람이 막힌 것을 확인했을 수 있다.
     if (isPaused(platform)) throw blockedError();
     console.log(`[EXTRACT] ${platform} ${url}`);
-    const result = await runForPlatform(platform, ['--dump-single-json', '--', url]);
+    const result = await runForPlatform(platform, ['--dump-single-json'], url);
     let raw = null;
     if (result.ok) {
       try { raw = JSON.parse(result.stdout); } catch { /* 아래에서 실패로 처리한다 */ }
@@ -153,22 +198,39 @@ function loadInfo(url) {
     infoCache.set(key, { info, expiresAt: Date.now() + INFO_TTL_MS });
     while (infoCache.size > INFO_MAX) infoCache.delete(infoCache.keys().next().value);
     return info;
-  });
-  const job = (platform === 'youtube' ? youtubeLimiter.run(extract) : extract()).finally(() => inFlight.delete(key));
-
-  inFlight.set(key, job);
-  return job;
+  }, gone.signal);
+  const result = (platform === 'youtube' ? youtubeLimiter.run(extract, gone.signal) : extract()).finally(() => inFlight.delete(key));
+  const lookup = { result, gone, waiting: 0 };
+  inFlight.set(key, lookup);
+  return lookup;
 }
 
+const LOOKUPS_PER_VISITOR = 3;
+const lookupsOf = new Map();
 app.post('/api/info', createRateLimit({ windowMs: 60000, max: 30 }), async (req, res) => {
   const url = normalizeMediaUrl(req.body?.url);
   if (!url) return fail(res, 'invalid_url');
+  if (!isSupported(url)) return fail(res, 'unsupported');
+  const cached = cachedInfo(cacheKeyOf(url));
+  if (cached) return res.json({ ...cached, cached: true });
+
+  // 한 사람이 서로 다른 링크로 줄을 다 채우지 못하게 한다.
+  const visitor = clientIp(req);
+  const mine = lookupsOf.get(visitor) || 0;
+  if (mine >= LOOKUPS_PER_VISITOR) return fail(res, 'rate_limited');
+  lookupsOf.set(visitor, mine + 1);
   try {
-    const cached = cachedInfo(cacheKeyOf(url));
-    res.json({ ...(cached || await loadInfo(url)), cached: Boolean(cached) });
+    const lookup = loadInfo(url);
+    lookup.waiting++;
+    res.on('close', () => { if (!res.writableEnded && --lookup.waiting === 0) lookup.gone.abort(); });
+    res.json({ ...await lookup.result, cached: false });
   } catch (err) {
     if (!err.code) console.error('[INFO]', err);
     fail(res, err.code || 'failed');
+  } finally {
+    const left = lookupsOf.get(visitor) - 1;
+    if (left) lookupsOf.set(visitor, left);
+    else lookupsOf.delete(visitor);
   }
 });
 
@@ -181,7 +243,32 @@ const FILE_TTL_MS = 10 * 60 * 1000;
 const ABANDONED_MS = Number(process.env.ABANDONED_MS) || 45 * 1000;
 const PER_VISITOR = 2;
 const MAX_READY_BYTES = Number(process.env.MAX_READY_BYTES) || 3 * 1024 ** 3;
+const MAX_JOBS = 100;
 const jobs = new Map();
+
+/** Render 무료 요금제는 한 달에 5GB까지 내보낸다. 넘으면 월말까지 꺼지거나, 카드를 등록했다면 요금이 붙는다. */
+const MB = 1024 ** 2;
+const transfer = createBudget({
+  windowMs: 24 * 3600 * 1000,
+  total: (Number(process.env.DAILY_TRANSFER_MB) || 1024) * MB,
+  perVisitor: (Number(process.env.VISITOR_TRANSFER_MB) || 500) * MB
+});
+// 끊겨서 다시 받는 것은 되지만, 준비된 파일 하나를 끝없이 되풀이해 받을 수는 없다.
+const RESEND_SLACK = Number(process.env.RESEND_SLACK_BYTES ?? 8 * MB);
+const sendCap = (job) => job.bytes * 4 + RESEND_SLACK;
+const isSpent = (job) => job.sent >= sendCap(job) || (job.sent >= job.bytes && transfer.isEmpty(job.owner));
+
+/** 미리 잡아 둔 양보다 더 보낸 만큼만 한도에서 더 뺀다. */
+function countBytes(job, res) {
+  const write = res.write;
+  res.write = (chunk, ...rest) => {
+    const extra = job.sent + chunk.length - Math.max(job.sent, job.charged);
+    job.sent += chunk.length;
+    if (extra > 0) transfer.charge(job.owner, extra);
+    if (job.sent > sendCap(job)) return void res.destroy();
+    return write.call(res, chunk, ...rest);
+  };
+}
 
 const isActive = (job) => job.state === 'queued' || job.state === 'working' || job.state === 'converting';
 const snapshot = ({ id, state, percent, speed, eta, bytes, filename, code }) => ({ id, state, percent, speed, eta, bytes, filename, code });
@@ -213,7 +300,11 @@ function removeJob(job) {
   clearTimeout(job.timer);
   job.abort.abort();
   removeFiles(job);
-  jobs.delete(job.id);
+  if (!jobs.delete(job.id)) return;
+  // 보내지 않은 만큼은 한도에 돌려준다.
+  const unsent = Math.max(0, job.charged - job.sent);
+  job.charged -= unsent;
+  transfer.charge(job.owner, -unsent);
   for (const listener of job.listeners) listener.end();
   job.listeners.clear();
 }
@@ -261,11 +352,11 @@ async function runJob(job) {
       const result = await runForPlatform(job.platform, [
         '--newline', '--progress',
         '--progress-template', 'download:TF|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s',
-        '--max-filesize', '1500M',
+        '--max-filesize', String(MAX_FILE_BYTES),
         '--match-filter', `duration <=? ${MAX_DURATION_SECONDS}`,
         ...downloadArgs(job.output, job.platform),
-        '-o', path.join(tempDir, `${job.id}.%(ext)s`), '--', job.url
-      ], { signal: job.abort.signal, timeoutMs: 8 * 60 * 1000, onLine: progressReader(job) });
+        '-o', path.join(tempDir, `${job.id}.%(ext)s`)
+      ], job.url, { signal: job.abort.signal, timeoutMs: 8 * 60 * 1000, onLine: progressReader(job) });
       if (job.abort.signal.aborted) return removeFiles(job);
 
       const file = jobFiles(job).find((f) => f === `${job.id}.${extOf(job.output)}`);
@@ -277,10 +368,17 @@ async function runJob(job) {
         throw Object.assign(new Error(code), { code });
       }
       job.file = path.join(tempDir, file);
-      update(job, { state: 'ready', percent: 100, bytes: fs.statSync(job.file).size });
+      const bytes = fs.statSync(job.file).size;
+      if (bytes > MAX_FILE_BYTES) {
+        removeFiles(job);
+        throw Object.assign(new Error('too_large'), { code: 'too_large' });
+      }
+      transfer.charge(job.owner, bytes - job.charged);
+      job.charged = bytes;
+      update(job, { state: 'ready', percent: 100, bytes });
       expireIn(job, FILE_TTL_MS);
       trimReadyFiles(job);
-    });
+    }, job.abort.signal);
   } catch (err) {
     if (!err.code) console.error('[JOB]', err);
     if (jobs.has(job.id)) {
@@ -293,6 +391,7 @@ async function runJob(job) {
 app.post('/api/jobs', createRateLimit({ windowMs: 60000, max: 8 }), (req, res) => {
   const url = normalizeMediaUrl(req.body?.url);
   if (!url) return fail(res, 'invalid_url');
+  if (!isSupported(url)) return fail(res, 'unsupported');
   const output = String(req.body?.output || '');
   if (!OUTPUT_ID.test(output)) return fail(res, 'invalid_output');
 
@@ -306,12 +405,14 @@ app.post('/api/jobs', createRateLimit({ windowMs: 60000, max: 8 }), (req, res) =
 
   const owner = clientIp(req);
   if ([...jobs.values()].filter((j) => j.owner === owner && isActive(j)).length >= PER_VISITOR) return fail(res, 'too_many');
-  if (downloadLimiter.active >= downloadLimiter.max && downloadLimiter.queued >= 15) return fail(res, 'busy');
+  if (jobs.size >= MAX_JOBS || (downloadLimiter.active >= downloadLimiter.max && downloadLimiter.queued >= 15)) return fail(res, 'busy');
+  const charged = chosen?.bytes || 0;
+  if (!transfer.take(owner, charged)) return fail(res, 'quota');
 
   const job = {
     id: crypto.randomUUID(), owner, url, output, platform: platformOf(url),
     filename: `${safeFilename(info?.title)}.${extOf(output)}`,
-    state: 'queued', percent: 0, speed: 0, eta: 0, bytes: 0, code: null, file: null,
+    state: 'queued', percent: 0, speed: 0, eta: 0, bytes: 0, code: null, file: null, charged, sent: 0,
     listeners: new Set(), abort: new AbortController(), timer: null
   };
   jobs.set(job.id, job);
@@ -326,7 +427,10 @@ app.param('jobId', (req, res, next, id) => {
   next();
 });
 
-app.get('/api/jobs/:jobId', (req, res) => res.json(snapshot(req.job)));
+app.get('/api/jobs/:jobId', (req, res) => {
+  if (req.job.state === 'ready' && isSpent(req.job)) return fail(res, 'quota');
+  res.json(snapshot(req.job));
+});
 
 app.delete('/api/jobs/:jobId', (req, res) => {
   removeJob(req.job);
@@ -338,6 +442,8 @@ app.get('/api/jobs/:jobId/events', (req, res) => {
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' });
   res.flushHeaders();
   res.write(`retry: 2000\ndata: ${JSON.stringify(snapshot(job))}\n\n`);
+  // 연결만 잔뜩 여는 것을 막는다. 다시 이은 사람이 막히지 않도록 오래된 쪽을 끊는다.
+  if (job.listeners.size >= 3) [...job.listeners][0].end();
   job.listeners.add(res);
   if (isActive(job)) clearTimeout(job.timer);
 
@@ -353,6 +459,9 @@ app.get('/api/jobs/:jobId/events', (req, res) => {
 app.get('/api/jobs/:jobId/file', (req, res) => {
   const { job } = req;
   if (job.state !== 'ready') return fail(res, 'gone');
+  if (isSpent(job)) return fail(res, 'quota');
+  countBytes(job, res);
+  res.setTimeout(2 * 60 * 1000, () => res.destroy()); // 받지 않으면서 연결만 붙잡는 경우
   res.download(job.file, job.filename, (err) => {
     // 이어받기와 다시 받기를 위해 잠깐 남겨 둔다. 아이폰은 앞의 몇 바이트만 먼저 물어보므로
     // 일부만 보낸 응답(206)을 다 받은 것으로 치면 안 된다.
@@ -371,10 +480,10 @@ let binaries = null;
 app.get('/api/health', async (req, res) => {
   binaries ??= Promise.all([probeBinary('ffmpeg'), probeBinary('ffprobe')]);
   const [ffmpeg, ffprobe] = await binaries;
+  // 누구나 볼 수 있는 주소다. 서버 설정은 여기 대신 켜질 때 기록에 남긴다.
   res.json({
-    ok: true, node: process.version, arch: process.arch, ytdlp_version: ytDlpVersion(), ffmpeg, ffprobe,
-    cookies_configured: Boolean(getCookieFile()), proxy_configured: Boolean(process.env.YTDLP_PROXY),
-    platforms: Object.fromEntries(platformStatus), cache_entries: infoCache.size,
+    ok: true, ytdlp_version: ytDlpVersion(), ffmpeg, ffprobe, platforms: Object.fromEntries(platformStatus),
+    transfer_mb_today: Math.round(transfer.used / MB),
     extractions: { active: infoLimiter.active, queued: infoLimiter.queued, max: infoLimiter.max },
     downloads: { active: downloadLimiter.active, queued: downloadLimiter.queued, max: downloadLimiter.max }
   });
@@ -395,10 +504,15 @@ app.use((err, req, res, next) => {
 if (process.env.NODE_ENV !== 'test' && process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   // 이전에 꺼지면서 남은 임시 파일은 주인이 없다.
   for (const f of fs.readdirSync(tempDir)) fs.rmSync(path.join(tempDir, f), { force: true, recursive: true });
-  app.listen(PORT, () => console.log(`TubeFetch: http://localhost:${PORT}`));
+  // 요청을 조금씩 흘려 보내며 연결을 붙잡는 공격은 30초 안에 끊는다.
+  // 반대로 Render의 중계 서버가 다시 쓰는 연결은 먼저 끊으면 방문자가 502를 본다.
+  const timeouts = { headersTimeout: 15000, requestTimeout: 25000, keepAliveTimeout: 120000, connectionsCheckingInterval: 5000 };
+  http.createServer(timeouts, app).listen(PORT, () => {
+    console.log(`TubeFetch: http://localhost:${PORT} (node ${process.version}, cookies ${getCookieFile() ? 'on' : 'off'}, proxy ${process.env.YTDLP_PROXY ? 'on' : 'off'})`);
+  });
   refreshYtDlp().then(() => {
     // 유튜브는 클라우드 서버를 자주 막는다. 방문자가 헛걸음하지 않도록 켜질 때 한 번 확인해 둔다.
-    if (process.env.RENDER) loadInfo('https://www.youtube.com/watch?v=jNQXAC9IVRw').catch(() => {});
+    if (process.env.RENDER) loadInfo('https://www.youtube.com/watch?v=jNQXAC9IVRw').result.catch(() => {});
   });
 }
 
