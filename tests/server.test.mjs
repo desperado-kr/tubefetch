@@ -11,7 +11,7 @@ const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tf-test-'));
 Object.assign(process.env, { TEMP: sandbox, TMP: sandbox, TMPDIR: sandbox });
 const log = path.join(sandbox, 'calls.log');
 Object.assign(process.env, {
-  NODE_ENV: 'test', FAKE_LOG: log, ABANDONED_MS: '400', MAX_READY_BYTES: '30',
+  NODE_ENV: 'test', FAKE_LOG: log, ABANDONED_MS: '400', YOUTUBE_PAUSE_MS: '0', MAX_READY_BYTES: '30',
   YTDLP_PATH: path.join(path.dirname(fileURLToPath(import.meta.url)), 'fake-ytdlp.mjs')
 });
 const { default: app } = await import('../server.js');
@@ -187,6 +187,39 @@ test('유튜브가 기본 방식을 막으면 안드로이드 방식으로 한 �
   assert.equal(callsFor(url).length, 2);
   const { body } = await post('/api/jobs', { url, output: 'mp3' });
   assert.equal((await follow(body.id)).at(-1).state, 'ready');
+});
+
+test('느린 유튜브 조회가 몰려도 다른 사이트는 기다리지 않는다', async () => {
+  const slow = ['ddddddddddd', 'eeeeeeeeeee'].map((v) => post('/api/info', { url: `https://www.youtube.com/watch?v=${v}&wait=1500` }));
+  await wait(100);
+  const started = Date.now();
+  assert.equal((await post('/api/info', { url: video() })).status, 200);
+  assert.ok(Date.now() - started < 1200);
+  assert.deepEqual((await Promise.all(slow)).map((r) => r.status), [200, 200]);
+});
+
+test('유튜브가 막힌 것을 확인하면 한동안 다시 묻지 않고 바로 알린다', async () => {
+  process.env.YOUTUBE_PAUSE_MS = '60000';
+  const { default: paused } = await import('../server.js?paused');
+  process.env.YOUTUBE_PAUSE_MS = '0';
+  const own = await new Promise((resolve) => { const s = paused.listen(0, () => resolve(s)); });
+  const ask = async (route, body) => {
+    const res = await fetch(`http://127.0.0.1:${own.address().port}${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return [res.status, (await res.json()).code];
+  };
+  try {
+    const other = 'https://www.youtube.com/watch?v=ggggggggggg';
+    // 나이 제한은 그 영상만의 문제라 유튜브 전체를 쉬게 하면 안 된다.
+    assert.deepEqual(await ask('/api/info', { url: 'https://www.youtube.com/watch?v=hhhhhhhhhhh&error=age' }), [422, 'restricted']);
+    assert.deepEqual(await ask('/api/info', { url: 'https://www.youtube.com/watch?v=fffffffffff&error=bot' }), [502, 'blocked']);
+    assert.deepEqual(await ask('/api/info', { url: other }), [502, 'blocked']);
+    assert.deepEqual(await ask('/api/jobs', { url: other, output: 'mp3' }), [502, 'blocked']);
+    assert.equal(callsFor(other).length, 0);
+    assert.equal((await ask('/api/info', { url: video() }))[0], 200);
+  } finally {
+    own.closeAllConnections();
+    own.close();
+  }
 });
 
 test('한 사람이 서버를 독차지하지 못한다', async () => {

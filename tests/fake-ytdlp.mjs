@@ -10,6 +10,7 @@ if (process.env.FAKE_LOG) fs.appendFileSync(process.env.FAKE_LOG, `${JSON.string
 
 const ERRORS = {
   bot: "ERROR: [youtube] x: Sign in to confirm you're not a bot.",
+  age: 'ERROR: [youtube] x: Sign in to confirm your age. This video may be inappropriate for some users.',
   private: 'ERROR: [youtube] x: Private video. Sign in if you have been granted access',
   gone: 'ERROR: [youtube] x: Video unavailable',
   unsupported: `ERROR: Unsupported URL: ${url}`

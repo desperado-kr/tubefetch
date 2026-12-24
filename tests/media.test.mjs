@@ -72,7 +72,7 @@ test('오류 원인을 구분한다', () => {
   const cases = [
     ["Sign in to confirm you're not a bot", 'blocked'], ['Failed to extract any player response', 'blocked'], ['HTTP Error 429: Too Many Requests', 'blocked'],
     ['Private video. Sign in if you have been granted access', 'restricted'], ['Requested content is not available, rate-limit reached or login required', 'restricted'],
-    ['HTTP Error 403: Forbidden', 'blocked'], ['HTTP Error 404: Not Found', 'not_found'],
+    ['HTTP Error 403: Forbidden', 'blocked'], ['Sign in to confirm your age. This video may be inappropriate for some users.', 'restricted'], ['HTTP Error 404: Not Found', 'not_found'],
     ['Unsupported URL: https://a.com', 'unsupported'], ['Video unavailable', 'not_found'], ['No video could be found in this tweet', 'not_found'],
     ['something 4290 strange', 'failed'], ['', 'failed']
   ];
