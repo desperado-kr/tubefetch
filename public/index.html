@@ -1,539 +1,205 @@
-<!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<!doctype html>
+<html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TubeFetch - 유튜브 영상 & 고음질 MP3 원클릭 무료 다운로더 (1080p·4K)</title>
-  <meta name="description" content="유튜브(YouTube), 쇼츠, 틱톡, 릴스 링크만 넣으면 4K·1080p 고화질 MP4 및 320kbps MP3 음원을 프로그램 설치 없이 웹 브라우저에서 1초 만에 무료 다운로드합니다.">
-  <meta name="keywords" content="유튜브 다운로더, 유튜브 음원추출, 유튜브 mp3 다운로드, 유튜브 1080p 다운, 유튜브 쇼츠 다운, 유튜브 동영상 다운, 유튜브 고화질 다운로드, 유튜브 mp3 변환기, tubefetch">
-  <meta name="author" content="TubeFetch">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://tubefetch-rho.vercel.app/">
-
-  <!-- Naver Search Advisor & Google Search Console Verification Placeholders (NEO / SEO) -->
-  <!-- 네이버 서치어드바이저 등록 시 아래 content 값을 발급받은 키로 변경하세요 -->
-  <meta name="naver-site-verification" content="여기에_네이버_서치어드바이저_코드_입력">
-  <!-- 구글 서치콘솔 등록 시 아래 content 값을 발급받은 키로 변경하세요 -->
-  <meta name="google-site-verification" content="여기에_구글_서치콘솔_코드_입력">
-
-  <!-- Open Graph / KakaoTalk / Naver Cafe / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="TubeFetch">
-  <meta property="og:title" content="TubeFetch - 유튜브 영상 & 고음질 MP3 원클릭 무료 다운로더">
-  <meta property="og:description" content="4K·1080p Full HD MP4 비디오와 320kbps MP3 음원을 프로그램 설치 없이 웹 브라우저에서 1초 만에 무료로 다운로드하세요.">
-  <meta property="og:url" content="https://tubefetch-rho.vercel.app/">
-  <meta property="og:image" content="https://tubefetch-rho.vercel.app/og-image.svg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="TubeFetch - 유튜브 고화질 다운로더">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:locale:alternate" content="ja_JP">
-  <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:locale:alternate" content="es_ES">
-
-  <!-- Twitter Cards -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="TubeFetch - 유튜브 영상 & MP3 다운로더">
-  <meta name="twitter:description" content="1080p/4K 고화질 비디오 및 320kbps MP3 원클릭 무료 다운로드">
-  <meta name="twitter:image" content="https://tubefetch-rho.vercel.app/og-image.svg">
-
-  <!-- Structured Data: WebApplication (JSON-LD) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "@id": "https://tubefetch-rho.vercel.app/#webapp",
-    "name": "TubeFetch",
-    "url": "https://tubefetch-rho.vercel.app/",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "All",
-    "browserRequirements": "Requires JavaScript. Requires HTML5.",
-    "description": "웹 브라우저에서 유튜브 동영상 및 오디오 음원을 고화질(4K, 1080p MP4, 320kbps MP3)로 1클릭 다운로드하는 고성능 웹 서비스",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "KRW"
-    },
-    "featureList": [
-      "4K 및 1080p Full HD MP4 고화질 비디오 다운로드",
-      "320kbps 초고음질 MP3 및 무손실 M4A 음원 추출",
-      "유튜브 쇼츠, 틱톡, 인스타그램 릴스 링크 지원",
-      "무설치 웹 브라우저 1초 직다운로드"
-    ]
-  }
-  </script>
-
-  <!-- Structured Data: FAQPage (JSON-LD for AEO & Naver AI Briefing) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "유튜브 동영상을 1080p / 4K 고화질 MP4로 다운로드하는 방법은?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "유튜브 영상 URL을 복사하여 TubeFetch 입력창에 붙여넣고 '다운로드 준비' 버튼을 클릭한 후, '최고화질 비디오 (1080p/4K MP4)' 카드를 선택하면 5초 후 자동으로 고화질 합성이 완료되어 다운로드됩니다."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "유튜브에서 음원(MP3/M4A)만 고음질로 추출할 수 있나요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "네, 320kbps 고음질 MP3 변환과 무손실 원본 M4A 오디오 추출을 모두 지원하며, 1클릭으로 간편하게 음원만 즉시 다운로드할 수 있습니다."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "별도의 프로그램이나 앱 설치 없이 무료로 이용할 수 있나요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "네, TubeFetch는 100% 웹 브라우저에서 구동되므로 PC와 모바일 스마트폰(아이폰, 갤럭시)에서 별도 프로그램이나 확장 프로그램 설치 없이 완전 무료로 이용할 수 있습니다."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "유튜브 쇼츠(Shorts)나 틱톡, 인스타그램 릴스 영상도 지원되나요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "네, 일반 유튜브 링크뿐만 아니라 유튜브 쇼츠(Shorts), 틱톡, 인스타그램 릴스 링크도 자동으로 인식하여 고화질 영상으로 다운로드할 수 있습니다."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "유튜브 동영상 다운로드는 저작권법상 합법인가요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "대한민국 저작권법 제30조(사적이용을 위한 복제)에 따라 공표된 저작물을 영리 목적이 아닌 개인 학습, 연구, 개인 소장 목적으로 복제하는 것은 합법적으로 허용됩니다. 다만 다운로드한 파일을 인터넷에 재배포하거나 상업적으로 이용하는 것은 금지됩니다."
-        }
-      }
-    ]
-  }
-  </script>
-
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영상 다운로드, MP4·MP3 변환 | TubeFetch</title>
+<meta name="description" content="틱톡, 인스타그램 릴스, 유튜브 영상 링크를 붙여 넣으면 MP4 영상이나 MP3 음원 파일로 저장합니다. 설치와 가입 없이 브라우저에서 바로 됩니다.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://tubefetch-rho.vercel.app/">
+<link rel="alternate" hreflang="ko" href="https://tubefetch-rho.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://tubefetch-rho.vercel.app/en/">
+<link rel="alternate" hreflang="ja" href="https://tubefetch-rho.vercel.app/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://tubefetch-rho.vercel.app/zh/">
+<link rel="alternate" hreflang="es" href="https://tubefetch-rho.vercel.app/es/">
+<link rel="alternate" hreflang="x-default" href="https://tubefetch-rho.vercel.app/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TubeFetch">
+<meta property="og:title" content="영상 다운로드, MP4·MP3 변환">
+<meta property="og:description" content="틱톡, 인스타그램 릴스, 유튜브 영상 링크를 붙여 넣으면 MP4 영상이나 MP3 음원 파일로 저장합니다. 설치와 가입 없이 브라우저에서 바로 됩니다.">
+<meta property="og:url" content="https://tubefetch-rho.vercel.app/">
+<meta property="og:image" content="https://tubefetch-rho.vercel.app/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f1f1f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/fonts/text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/display-ko.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/text-ko.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>(function(){try{var t=localStorage.getItem('tubefetch_theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})()</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://tubefetch-rho.vercel.app/#site","name":"TubeFetch","url":"https://tubefetch-rho.vercel.app/","inLanguage":["ko","en","ja","zh-Hans","es"]},{"@type":"WebApplication","@id":"https://tubefetch-rho.vercel.app/#app","name":"TubeFetch","url":"https://tubefetch-rho.vercel.app/","description":"틱톡, 인스타그램 릴스, 유튜브 영상 링크를 붙여 넣으면 MP4 영상이나 MP3 음원 파일로 저장합니다. 설치와 가입 없이 브라우저에서 바로 됩니다.","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["MP4 1080p: 화면, 소리 (큰 화면에서 볼 때)","MP4 720p: 화면, 소리 (휴대폰에 넣어 둘 때)","MP3 320kbps: 소리 (차량 오디오처럼 MP3만 되는 기기)","M4A: 소리 (그 밖의 거의 모든 경우)"],"dateModified":"2026-12-24"},{"@type":"FAQPage","@id":"https://tubefetch-rho.vercel.app/#faq","inLanguage":"ko","mainEntity":[{"@type":"Question","name":"어떤 사이트의 영상을 받을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"틱톡, 인스타그램 릴스와 게시물, 유튜브 링크를 넣을 수 있습니다. 공개된 MP4 파일 주소도 됩니다. 유튜브는 클라우드 서버에서 오는 요청을 자주 막기 때문에 안 될 때가 있고, 그럴 때는 화면에 막혔다고 알려 드립니다."}},{"@type":"Question","name":"1080p나 4K로 받을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"원본에 있는 화질까지 받을 수 있습니다. 올린 사람이 720p로 올렸다면 720p가 가장 높은 화질입니다. 4K(2160p)까지 지원하며 영상은 3시간, 파일은 1.5GB까지입니다."}},{"@type":"Question","name":"설치하거나 가입해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. PC와 휴대폰 브라우저에서 바로 쓸 수 있고 요금도 없습니다. 운영비는 화면에 나오는 광고로 냅니다."}},{"@type":"Question","name":"받은 파일은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"PC와 안드로이드는 브라우저의 다운로드 폴더에 저장됩니다. 아이폰은 파일 앱의 다운로드에 들어가며, 거기서 공유를 누르고 비디오 저장을 고르면 사진 앱으로 옮겨집니다."}},{"@type":"Question","name":"서버에 기록이 남나요?","acceptedAnswer":{"@type":"Answer","text":"준비한 파일은 10분 안에 지웁니다. 최근 받은 영상 목록은 지금 쓰는 브라우저에만 저장됩니다. 다만 요청한 링크는 오류를 찾기 위한 서버 기록에 남을 수 있습니다."}},{"@type":"Question","name":"저작권은 괜찮은가요?","acceptedAnswer":{"@type":"Answer","text":"받을 권리가 있는 영상에만 쓰세요. 내가 올린 영상, 크리에이티브 커먼즈 영상, 권리자가 허락한 영상이 여기에 해당합니다. 저작권법 제30조가 개인적인 이용을 위한 복제를 허용하지만 불법으로 올라온 것을 알면서 받는 경우까지 보호한다고 보기는 어렵고, 사이트 이용약관이 내려받기를 따로 금지하기도 합니다. 받은 영상을 다시 올리거나 파는 것은 권리 침해입니다."}}]}]}</script>
 </head>
 <body>
-  <!-- Background Glow & Grid -->
-  <div class="ambient-glow glow-top"></div>
-  <div class="ambient-glow glow-bottom"></div>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h11a1 1 0 0 1 1 1v9" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><path d="M6 7h11a1 1 0 0 1 1 1v9" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"/><rect x="2" y="10" width="13" height="10" rx="1.4" fill="currentColor"/></svg><span>TubeFetch</span></a>
+<nav class="site-nav" aria-label="메뉴">
+<a href="/#how">쓰는 법</a>
+<a href="/#formats">형식 비교</a>
+<a href="/#faq">자주 묻는 질문</a>
+</nav>
+<details class="langs">
+<summary aria-label="언어: 한국어"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg><span>한국어</span></summary>
+<ul>
+<li><a href="/" lang="ko" hreflang="ko" aria-current="true">한국어</a></li>
+<li><a href="/en/" lang="en" hreflang="en">English</a></li>
+<li><a href="/ja/" lang="ja" hreflang="ja">日本語</a></li>
+<li><a href="/zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li>
+<li><a href="/es/" lang="es" hreflang="es">Español</a></li>
+</ul>
+</details>
+<button class="icon-button" type="button" data-theme-toggle aria-label="밝기 바꾸기"><svg class="icon on-dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg><svg class="icon on-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button>
+</div>
+</header>
+<main id="main">
+<section class="hero" id="hero">
+<div class="hero-stage" id="stage">
+<picture><source media="(max-width: 1000px)" srcset="/media/poster-small.webp" width="780" height="600"><img src="/media/poster.webp" width="1440" height="884" alt="영상 프레임을 시간 순서대로 쌓은 덩어리. 옆면에 초원과 나무, 하늘의 색이 줄무늬로 흐른다." fetchpriority="high"></picture>
+<canvas aria-hidden="true"></canvas>
+</div>
+<div class="wrap hero-grid">
+<div class="hero-copy">
+<h1><span>영상 링크를 넣고</span> <span>파일로 받으세요</span></h1>
+<p class="hero-sub">틱톡, 인스타그램 릴스, 유튜브 링크를 MP4 영상이나 MP3 음원으로 저장합니다. 설치도 가입도 필요 없습니다.</p>
+<form id="form" class="link-form" novalidate>
+<label class="sr" for="url">영상 링크</label>
+<div class="field">
+<input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영상 링크 붙여넣기" aria-describedby="message">
+<button type="button" class="ghost" id="paste">붙여넣기</button>
+<button type="button" class="icon-button" id="clear" aria-label="지우기" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</div>
+<button type="submit" class="primary" id="submit">영상 찾기</button>
+</form>
+<div id="message" class="message" role="status" hidden></div>
+<p class="platforms" id="platforms" data-title="지금" data-ok="받을 수 있음" data-blocked="서버가 막혀 있음" hidden></p>
+</div>
+<div class="hero-panel" role="group" aria-label="형식에 따라 파일에 남는 것">
+<div class="modes">
+<button type="button" data-mode="v1080" aria-pressed="true">MP4 1080p</button>
+<button type="button" data-mode="v720" aria-pressed="false">MP4 720p</button>
+<button type="button" data-mode="mp3" aria-pressed="false">MP3</button>
+</div>
+<p class="mode-text" data-for="v1080"><strong>279MB</strong>화면과 소리를 모두 담습니다.</p>
+<p class="mode-text" data-for="v720" hidden><strong>162MB</strong>화면 크기를 줄여 용량을 42% 덜어 냅니다.</p>
+<p class="mode-text" data-for="mp3" hidden><strong>24MB</strong>화면은 버리고 소리만 남깁니다.</p>
+<div class="transport">
+<button type="button" class="icon-button" data-play="재생" data-pause="멈춤" data-state="paused" aria-label="재생"><svg class="icon on-paused" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="icon on-playing" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16"/></svg></button>
+<input type="range" min="0" max="28" step="0.04" value="5.2" aria-label="시간">
+<output data-clock>00:00:05:06</output>
+</div>
+<p class="fine">10분 35초 영상 기준. 끌면 시간이 움직입니다.</p>
+</div>
+</div>
+</section>
 
-  <div class="app-container">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">TubeFetch</span>
-          <span class="brand-badge" data-i18n="brand_badge">PRO</span>
-        </div>
-      </div>
+<section class="wrap result" id="result" hidden></section>
+<div class="wrap ad" id="adResult" hidden></div>
 
-      <div class="header-actions">
-        <div class="header-status">
-          <span class="status-dot"></span>
-          <span class="status-text" data-i18n="status_ready">엔진 준비됨 (YouTube & 소셜 지원)</span>
-        </div>
+<section class="wrap history" id="history" hidden>
+<div class="history-head"><h2>최근 받은 영상</h2><button type="button" class="ghost" id="historyClear">비우기</button></div>
+<ul id="historyList"></ul>
+</section>
 
-        <!-- Language Selector -->
-        <div class="lang-select-wrapper">
-          <select id="langSelect" class="lang-select" title="Language">
-            <option value="ko">🇰🇷 한국어</option>
-            <option value="en">🇺🇸 English</option>
-            <option value="ja">🇯🇵 日本語</option>
-            <option value="zh">🇨🇳 简体中文</option>
-            <option value="es">🇪🇸 Español</option>
-          </select>
-          <svg class="lang-icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </div>
+<div class="wrap ad" id="adTop" hidden></div>
 
-        <!-- Dark / Light Theme Toggle Button -->
-        <button id="themeToggleBtn" class="btn-theme-toggle" title="테마 전환 (다크/라이트)">
-          <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg id="sunIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-          </svg>
-        </button>
-      </div>
-    </header>
+<section class="wrap section" id="how">
+<h2>쓰는 법</h2>
+<ol class="steps">
+<li><h3>링크 복사</h3><p>앱이나 사이트에서 영상의 공유 버튼을 누르고 링크를 복사합니다.</p></li>
+<li><h3>붙여넣기</h3><p>맨 위 칸에 붙여 넣으면 그 영상에 실제로 있는 화질과 예상 용량이 나옵니다.</p></li>
+<li><h3>형식 고르기</h3><p>화면까지 필요하면 MP4, 소리만 필요하면 MP3나 M4A를 받습니다.</p></li>
+</ol>
+<h3 class="rows-title">사이트마다 링크를 복사하는 곳이 다릅니다</h3>
+<ul class="guide-rows">
+<li><a href="/guide/tiktok/"><strong>틱톡</strong><span>공유 버튼에서 링크를 복사하고, 화질을 고를 때 볼 것</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+<li><a href="/guide/instagram/"><strong>인스타그램 릴스</strong><span>공개 계정의 릴스와 게시물 영상이 되는 이유, 안 되는 경우</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+<li><a href="/guide/youtube/"><strong>유튜브</strong><span>고화질이 오래 걸리는 이유와, 막혔다고 나올 때 할 수 있는 일</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+</ul>
+</section>
 
-    <!-- Main Hero -->
-    <main class="main-content">
-      <section class="hero-section">
-        <h1 class="hero-title" id="heroTitle">
-          <span data-i18n="hero_title_prefix">영상 및 음원을 </span><span class="gradient-text" data-i18n="hero_title_highlight">원클릭 고화질</span><span data-i18n="hero_title_suffix">로 다운로드</span>
-        </h1>
-        <p class="hero-desc" data-i18n="hero_desc">
-          유튜브, 틱톡, 인스타그램 릴스 등 링크만 넣으면 4K·1080p MP4와 320kbps MP3로 바로 다운로드합니다.
-        </p>
+<section class="wrap section" id="formats">
+<h2>어떤 형식으로 받을까</h2>
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>10분 35초 영상 하나를 네 가지로 받을 때</caption>
+<thead><tr><th scope="col">형식</th><th scope="col">담기는 것</th><th scope="col">용량</th><th scope="col">이럴 때</th></tr></thead>
+<tbody>
+<tr><th scope="row">MP4 1080p</th><td>화면, 소리</td><td class="num">279MB</td><td>큰 화면에서 볼 때</td></tr>
+<tr><th scope="row">MP4 720p</th><td>화면, 소리</td><td class="num">162MB</td><td>휴대폰에 넣어 둘 때</td></tr>
+<tr><th scope="row">MP3 320kbps</th><td>소리</td><td class="num">24MB</td><td>차량 오디오처럼 MP3만 되는 기기</td></tr>
+<tr><th scope="row">M4A</th><td>소리</td><td class="num">10MB</td><td>그 밖의 거의 모든 경우</td></tr>
+</tbody>
+</table>
+</div>
+<div class="formats-note">
+<p>MP3는 M4A보다 두 배 넘게 크지만 소리가 더 좋지는 않습니다. 영상에 든 원본 소리는 대개 128kbps 안팎의 AAC이고, MP3로 바꾼다고 없던 소리가 생기지는 않습니다. <a href="/guide/mp3-m4a/">MP3와 M4A</a></p>
+<p class="fine">Big Buck Bunny 유튜브 공식 영상, 2026년 12월 측정</p>
+</div>
+</section>
 
-        <!-- Input Bar -->
-        <div class="input-card">
-          <div class="input-wrapper">
-            <div class="input-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-            </div>
-            <input 
-              type="text" 
-              id="urlInput" 
-              placeholder="YouTube, TikTok, Instagram 등의 영상 링크를 붙여넣으세요"
-              data-i18n-placeholder="url_placeholder"
-              autocomplete="off"
-              spellcheck="false"
-            >
-            <button id="pasteBtn" class="btn-paste" title="클립보드에서 붙여넣기">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
-              </svg>
-              <span data-i18n="paste_btn">붙여넣기</span>
-            </button>
-            <button id="clearBtn" class="btn-clear hidden" title="지우기">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
-          </div>
-          <button id="analyzeBtn" class="btn-primary">
-            <span class="btn-text" data-i18n="analyze_btn">다운로드 준비</span>
-            <div class="spinner hidden"></div>
-          </button>
-        </div>
-
-        <!-- URL Quick Helper & Tips -->
-        <div class="quick-examples">
-          <span class="example-label" data-i18n="supported_links">지원 플랫폼:</span>
-          <span class="example-tag" data-i18n="link_watch">YouTube</span>
-          <span class="example-tag" data-i18n="link_shorts">TikTok</span>
-          <span class="example-tag" data-i18n="link_shortened">Instagram Reels</span>
-        </div>
-      </section>
-
-      <!-- Top Leaderboard Ad Slot (Monetization) -->
-      <div id="topAdBannerSlot" class="ad-banner-slot top-banner">
-        <!-- Injected dynamically by ads-config.js -->
-      </div>
-
-      <!-- Loading State Card -->
-      <div id="loadingCard" class="card loading-card hidden">
-        <div class="loading-animation">
-          <div class="radar-pulse"></div>
-          <svg class="loading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-        </div>
-        <h3 class="loading-title" data-i18n="loading_title">영상 정보를 불러오고 있습니다...</h3>
-        <p class="loading-subtitle" data-i18n="loading_desc">최적의 고화질 스트림 및 오디오 트랙을 추출하는 중입니다.</p>
-      </div>
-
-      <!-- Error Card -->
-      <div id="errorCard" class="card error-card hidden">
-        <div class="error-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-        </div>
-        <div class="error-content">
-          <!-- No data-i18n here: app.js owns this text so a language switch
-               cannot replace a live error message with the generic default. -->
-          <h4 id="errorTitle">영상 정보를 불러올 수 없습니다</h4>
-          <p id="errorMsg">올바른 영상 링크인지 확인해주세요.</p>
-        </div>
-        <button id="retryBtn" class="btn-outline" data-i18n="retry_btn">다시 시도</button>
-      </div>
-
-      <!-- Video Result & 1-Click Actions Section -->
-      <div id="resultSection" class="result-section hidden">
-        <div class="card video-card">
-          <!-- Video Thumbnail Preview -->
-          <div class="video-preview-wrapper">
-            <img id="videoThumb" src="" alt="Thumbnail" class="video-thumbnail">
-            <span id="videoDuration" class="duration-badge">00:00</span>
-            <span id="shortsBadge" class="shorts-badge hidden">Shorts</span>
-          </div>
-
-          <!-- Video Details & 1-Click Action Cards -->
-          <div class="video-info">
-            <h2 id="videoTitle" class="video-title">동영상 제목</h2>
-            
-            <div class="video-meta">
-              <div class="meta-item author">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                  <circle cx="12" cy="7" r="4"/>
-                </svg>
-                <span id="videoAuthor">채널명</span>
-              </div>
-              <div class="meta-item views">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
-                <span id="videoViews">0회</span>
-              </div>
-              <div class="meta-item date">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                  <line x1="16" y1="2" x2="16" y2="6"/>
-                  <line x1="8" y1="2" x2="8" y2="6"/>
-                  <line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <span id="videoDate">-</span>
-              </div>
-            </div>
-
-            <!-- Clean 1-Click Action Cards List -->
-            <div class="action-card-list" id="actionCardList">
-              <!-- Dynamically populated via JS with 4 clean action cards -->
-            </div>
-          </div>
-        </div>
-
-        <!-- In-Feed Result Banner (Monetization) -->
-        <div id="resultAdBannerSlot" class="ad-result-slot">
-          <!-- Injected dynamically by ads-config.js -->
-        </div>
-      </div>
-
-      <!-- 5-Second Ad Gate Modal (Rewarded Ad Gate) -->
-      <div id="adGateModal" class="modal-overlay hidden">
-        <div class="modal-card ad-gate-card">
-          <div class="ad-modal-header">
-            <div class="ad-modal-title-box">
-              <span class="ad-badge-pulse" data-i18n="ad_sponsor_tag">스폰서 광고</span>
-              <h3 data-i18n="ad_gate_title">고화질 다운로드 준비 중</h3>
-            </div>
-            <div class="countdown-badge">
-              <span id="countdownNumber">5</span><span data-i18n="ad_gate_countdown_suffix">초 후 자동 다운로드</span>
-            </div>
-          </div>
-
-          <p class="ad-modal-desc" data-i18n="ad_gate_desc">초고화질 스트림을 연결하고 있습니다. 잠시 후 자동으로 다운로드가 시작됩니다.</p>
-
-          <!-- Dynamic Sponsored Ad / AdSense / Adsterra Display Box -->
-          <div id="adGateBannerContainer" class="ad-gate-banner-box">
-            <!-- Injected dynamically by ads-config.js -->
-          </div>
-
-          <div class="ad-modal-footer">
-            <button id="skipAdBtn" class="btn-skip-ad" data-i18n="ad_gate_skip_btn">바로 다운로드 시작</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Real-time Download Progress Card -->
-      <div id="progressModal" class="card progress-card hidden">
-        <div class="progress-header">
-          <div class="progress-indicator">
-            <div class="spinner-small"></div>
-            <h4 id="progressStatusTitle">다운로드 및 변환을 준비하고 있습니다...</h4>
-          </div>
-          <span id="progressPercentBadge" class="percent-badge">0%</span>
-        </div>
-
-        <div class="progress-bar-container">
-          <div id="progressBar" class="progress-bar" style="width: 0%;">
-            <div class="bar-shimmer"></div>
-          </div>
-        </div>
-
-        <div class="progress-stats">
-          <span id="progressSpeed">-</span>
-          <span id="progressSize">-</span>
-          <span id="progressEta">-</span>
-        </div>
-
-        <p id="progressMessage" class="progress-message">서버에서 최고화질 비디오 및 오디오 스트림을 수집 중입니다...</p>
-
-        <!-- Error Recovery & Instant Direct Download Fallback -->
-        <div id="progressErrorActions" class="progress-error-actions hidden">
-          <button id="progressFallbackBtn" class="btn-fallback-direct">
-            <span data-i18n="btn_fallback_direct">⚡ 720p HD 초고속 바로 다운로드</span>
-          </button>
-          <button id="progressCloseBtn" class="btn-outline-sm" data-i18n="btn_close">닫기</button>
-        </div>
-      </div>
-
-      <!-- Thank You / Download Started Card -->
-      <div id="thankYouCard" class="card thank-you-card hidden">
-        <div class="thank-you-header">
-          <div class="thank-you-badge-row">
-            <span class="thank-you-badge" data-i18n="thank_you_badge">🎉 다운로드 시작됨!</span>
-            <button id="closeThankYouBtn" class="btn-icon-close" title="닫기" aria-label="Close">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
-          </div>
-          <h3 id="thankYouTitle" class="thank-you-title" data-i18n="thank_you_title">파일 다운로드가 시작되었습니다!</h3>
-          <p id="thankYouDesc" class="thank-you-desc" data-i18n="thank_you_desc">브라우저 다운로드 바에서 저장 진행률을 확인하세요. 잠시 후 다운로드 폴더에 저장됩니다.</p>
-        </div>
-
-        <!-- Thank You Sponsor / Creator Recommendation Box -->
-        <div class="thank-you-sponsor-box">
-          <div class="thank-you-sponsor-label">
-            <span class="sponsor-dot"></span>
-            <span data-i18n="thank_you_sponsor_hint">💡 다운로드 대기 중 추천 파트너</span>
-          </div>
-          <div id="thankYouAdSlot" class="thank-you-ad-slot">
-            <!-- Dynamically injected via ads-config.js -->
-          </div>
-        </div>
-
-        <div class="thank-you-actions">
-          <button id="newDownloadBtn" class="btn-new-download">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            <span data-i18n="thank_you_btn_new">다른 영상 다운로드</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Recent Downloads / History -->
-      <section id="historySection" class="history-section hidden">
-        <div class="section-header">
-          <h3 class="section-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
-            <span data-i18n="history_title">최근 다운로드 내역</span>
-          </h3>
-          <button id="clearHistoryBtn" class="btn-text-action" data-i18n="history_clear">전체 삭제</button>
-        </div>
-        <div id="historyList" class="history-grid">
-          <!-- History items injected via JS -->
-        </div>
-      </section>
-
-      <!-- FAQ Section (AEO, GEO & Naver AI Briefing Optimized) -->
-      <section class="faq-section" id="faqSection">
-        <div class="faq-card">
-          <div class="faq-header">
-            <div class="faq-badge-pill">FAQ</div>
-            <h3 class="faq-title" data-i18n="faq_main_title">자주 묻는 질문 (FAQ)</h3>
-            <p class="faq-subtitle" data-i18n="faq_main_desc">TubeFetch 서비스 이용 및 고화질 다운로드에 대한 핵심 질문과 답변입니다.</p>
-          </div>
-          <div class="faq-list">
-            <details class="faq-item" open>
-              <summary class="faq-question">
-                <span data-i18n="faq_1_q">Q. 유튜브 동영상을 1080p / 4K 고화질 MP4로 다운로드하는 방법은?</span>
-                <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="faq-answer">
-                <p><strong data-i18n="faq_conclusion_badge">결론:</strong> <span data-i18n="faq_1_a">유튜브 영상 URL을 복사하여 TubeFetch 입력창에 붙여넣고 '다운로드 준비' 버튼을 클릭한 후, '최고화질 비디오 (1080p/4K MP4)' 카드를 선택하면 5초 후 자동으로 고화질 합성이 완료되어 다운로드됩니다.</span></p>
-                <p class="faq-note" data-i18n="faq_1_note">※ 720p HD 해상도는 대기 시간 없이 즉시 1초 직다운로드(0초)를 제공합니다.</p>
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span data-i18n="faq_2_q">Q. 유튜브에서 음원(MP3/M4A)만 고음질로 추출할 수 있나요?</span>
-                <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="faq-answer">
-                <p><strong data-i18n="faq_conclusion_badge">결론:</strong> <span data-i18n="faq_2_a">네, 320kbps 고음질 MP3 변환과 무손실 원본 M4A 오디오 추출을 모두 지원하며, 1클릭으로 간편하게 음원만 즉시 다운로드할 수 있습니다.</span></p>
-                <p class="faq-note" data-i18n="faq_2_note">※ 스마트폰 및 차량용 오디오에서 가장 완벽한 음질을 제공합니다.</p>
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span data-i18n="faq_3_q">Q. 별도의 프로그램이나 앱 설치 없이 무료로 이용할 수 있나요?</span>
-                <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="faq-answer">
-                <p><strong data-i18n="faq_conclusion_badge">결론:</strong> <span data-i18n="faq_3_a">네, TubeFetch는 100% 웹 브라우저에서 구동되므로 PC와 모바일 스마트폰(아이폰, 갤럭시)에서 별도 프로그램이나 확장 프로그램 설치 없이 완전 무료로 이용할 수 있습니다.</span></p>
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span data-i18n="faq_4_q">Q. 유튜브 쇼츠(Shorts)나 틱톡, 인스타그램 릴스 영상도 지원되나요?</span>
-                <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="faq-answer">
-                <p><strong data-i18n="faq_conclusion_badge">결론:</strong> <span data-i18n="faq_4_a">네, 일반 유튜브 링크뿐만 아니라 유튜브 쇼츠(Shorts), 틱톡, 인스타그램 릴스 링크도 자동으로 인식하여 고화질 영상으로 다운로드할 수 있습니다.</span></p>
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span data-i18n="faq_5_q">Q. 유튜브 동영상 다운로드는 저작권법상 합법인가요?</span>
-                <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="faq-answer">
-                <p><strong data-i18n="faq_conclusion_badge">결론:</strong> <span data-i18n="faq_5_a">대한민국 저작권법 제30조(사적이용을 위한 복제)에 따라 공표된 저작물을 영리 목적이 아닌 개인 학습, 연구, 개인 소장 목적으로 복제하는 것은 합법적으로 허용됩니다. 다만 다운로드한 파일을 인터넷에 재배포하거나 상업적으로 이용하는 것은 금지됩니다.</span></p>
-              </div>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <!-- FAQ & Legal Guidelines -->
-      <section class="info-section">
-        <div class="info-card">
-          <div class="info-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="16" x2="12" y2="12"/>
-              <line x1="12" y1="8" x2="12.01" y2="8"/>
-            </svg>
-            <h3 data-i18n="legal_title">이용 안내 및 저작권 주의사항</h3>
-          </div>
-          <ul class="info-list">
-            <li><strong data-i18n="legal_1_title">사적 이용 목적</strong>: <span data-i18n="legal_1_desc">대한민국 저작권법 제30조에 따라, 개인 학습 및 비영리 개인 보관 목적으로만 이용해 주시기 바랍니다.</span></li>
-            <li><strong data-i18n="legal_2_title">재배포 금지</strong>: <span data-i18n="legal_2_desc">다운로드받은 영상 및 음원을 타인에게 재배포하거나 인터넷/SNS에 재업로드하는 행위는 저작권법 위반에 해당합니다.</span></li>
-            <li><strong data-i18n="legal_3_title">고화질 머지</strong>: <span data-i18n="legal_3_desc">1080p 이상의 고화질 비디오는 FFmpeg를 통해 최고음질 오디오 트랙과 실시간으로 합성되어 고화질 MP4로 제공됩니다.</span></li>
-          </ul>
-        </div>
-      </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="app-footer">
-      <p>TubeFetch • High Performance Universal Video Extraction Web Engine</p>
-    </footer>
-  </div>
-
-  <!-- Floating Sticky Bottom Ad (Monetization) -->
-  <div id="floatingBottomAdSlot" class="floating-bottom-ad-slot">
-    <!-- Injected dynamically by ads-config.js -->
-  </div>
-
-  <script type="module" src="/app.js"></script>
+<section class="wrap section faq" id="faq">
+<h2>자주 묻는 질문</h2>
+<div>
+<details open>
+<summary><h3>어떤 사이트의 영상을 받을 수 있나요?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+<p>틱톡, 인스타그램 릴스와 게시물, 유튜브 링크를 넣을 수 있습니다. 공개된 MP4 파일 주소도 됩니다. 유튜브는 클라우드 서버에서 오는 요청을 자주 막기 때문에 안 될 때가 있고, 그럴 때는 화면에 막혔다고 알려 드립니다.</p>
+</details>
+<details>
+<summary><h3>1080p나 4K로 받을 수 있나요?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+<p>원본에 있는 화질까지 받을 수 있습니다. 올린 사람이 720p로 올렸다면 720p가 가장 높은 화질입니다. 4K(2160p)까지 지원하며 영상은 3시간, 파일은 1.5GB까지입니다.</p>
+</details>
+<details>
+<summary><h3>설치하거나 가입해야 하나요?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+<p>아닙니다. PC와 휴대폰 브라우저에서 바로 쓸 수 있고 요금도 없습니다. 운영비는 화면에 나오는 광고로 냅니다.</p>
+</details>
+<details>
+<summary><h3>받은 파일은 어디에 저장되나요?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+<p>PC와 안드로이드는 브라우저의 다운로드 폴더에 저장됩니다. 아이폰은 파일 앱의 다운로드에 들어가며, 거기서 공유를 누르고 비디오 저장을 고르면 사진 앱으로 옮겨집니다.</p>
+</details>
+<details>
+<summary><h3>서버에 기록이 남나요?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+<p>준비한 파일은 10분 안에 지웁니다. 최근 받은 영상 목록은 지금 쓰는 브라우저에만 저장됩니다. 다만 요청한 링크는 오류를 찾기 위한 서버 기록에 남을 수 있습니다.</p>
+</details>
+<details>
+<summary><h3>저작권은 괜찮은가요?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+<p>받을 권리가 있는 영상에만 쓰세요. 내가 올린 영상, 크리에이티브 커먼즈 영상, 권리자가 허락한 영상이 여기에 해당합니다. 저작권법 제30조가 개인적인 이용을 위한 복제를 허용하지만 불법으로 올라온 것을 알면서 받는 경우까지 보호한다고 보기는 어렵고, 사이트 이용약관이 내려받기를 따로 금지하기도 합니다. 받은 영상을 다시 올리거나 파는 것은 권리 침해입니다.</p>
+</details>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div>
+<p class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h11a1 1 0 0 1 1 1v9" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><path d="M6 7h11a1 1 0 0 1 1 1v9" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"/><rect x="2" y="10" width="13" height="10" rx="1.4" fill="currentColor"/></svg><span>TubeFetch</span></p>
+<p>링크로 영상과 소리를 저장하는 웹 도구</p>
+</div>
+<nav aria-label="안내">
+<a href="/guide/tiktok/">틱톡</a>
+<a href="/guide/instagram/">인스타그램 릴스</a>
+<a href="/guide/youtube/">유튜브</a>
+<a href="/guide/mp3-m4a/">MP3와 M4A</a>
+</nav>
+<p class="fine">첫 화면 영상은 <a href="https://peach.blender.org/" rel="noopener">Big Buck Bunny</a>의 일부입니다. © 2008 Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/" rel="license noopener">CC BY 3.0</a><br>이 사이트에는 외부 광고가 나옵니다.</p>
+</div>
+</footer>
+<dialog class="gate" id="gate" aria-labelledby="gateTitle">
+<p class="gate-head"><strong id="gateTitle">광고</strong><span id="gateWait"></span></p>
+<div id="gateAd"></div>
+<div class="gate-actions"><button type="button" class="ghost" id="gateCancel">취소</button><button type="button" class="primary" id="gateSkip" autofocus>바로 받기</button></div>
+</dialog>
+<script type="application/json" id="strings">{"lang":"ko","api":"https://tubefetch-0u2r.onrender.com","loading":"영상을 확인하는 중","waking":"쉬고 있던 서버를 켜는 중입니다. 1분쯤 걸릴 수 있습니다.","another":"다른 링크 넣기","get":"받기","views":"조회 {n}","approx":"약 {size}","unit":"{n}MB","unitGb":"{n}GB","untitled":"제목 없는 영상","row":{"original":"MP4 원본","h264":"대부분의 기기에서 열립니다","newer":"{codec} 코덱이라 일부 기기에서는 안 열릴 수 있습니다","video":"화면과 소리","mp3":"320kbps로 변환, 어디서나 재생","m4a":"원본 소리 그대로, MP3보다 작음","tooLarge":"1.5GB가 넘어 받을 수 없습니다"},"job":{"queued":"차례를 기다리는 중","working":"받아 오는 중","converting":"파일로 묶는 중","ready":"저장을 시작했습니다","readyHint":"다운로드 폴더를 확인하세요. 시작되지 않았다면 다시 누르세요.","again":"파일 받기","cancel":"취소","close":"닫기","left":"{n}초 남음","leftMin":"{n}분 남음"},"ad":{"title":"광고","wait":"{n}초 뒤에 시작합니다","skip":"바로 받기","cancel":"취소"},"history":{"title":"최근 받은 영상","clear":"비우기"},"retry":"다시 시도","errors":{"empty":["링크를 넣어 주세요","영상 주소를 복사해서 붙여 넣으면 됩니다."],"invalid_url":["영상 링크가 아닙니다","https://로 시작하는 주소를 붙여 넣어 주세요."],"blocked":["영상 사이트가 이 서버를 막고 있습니다","링크는 문제없습니다. YouTube는 클라우드 서버에서 오는 요청을 자주 거절합니다. 시간이 지나 풀리기도 하니 나중에 다시 해 보세요."],"restricted":["로그인해야 볼 수 있는 영상입니다","비공개이거나 나이 제한이 걸린 영상은 받을 수 없습니다."],"not_found":["영상을 찾을 수 없습니다","지워졌거나 주소가 바뀐 영상일 수 있습니다."],"no_media":["이 주소에는 영상이 없습니다","영상이 재생되는 페이지의 주소를 넣어 주세요."],"unsupported":["아직 지원하지 않는 사이트입니다","틱톡, 인스타그램, 유튜브 링크를 넣어 보세요."],"too_long":["3시간이 넘는 영상입니다","서버가 처리할 수 있는 길이를 넘었습니다."],"too_large":["파일이 1.5GB를 넘습니다","더 낮은 화질을 골라 주세요."],"too_many":["이미 두 개를 준비하고 있습니다","하나가 끝나면 다시 눌러 주세요."],"rate_limited":["요청이 너무 잦습니다","1분 뒤에 다시 해 주세요."],"busy":["지금 요청이 몰려 있습니다","잠시 뒤에 다시 해 주세요."],"gone":["준비한 파일이 지워졌습니다","파일은 10분만 보관합니다. 다시 받기를 눌러 주세요."],"offline":["서버에 연결하지 못했습니다","인터넷 연결을 확인하고 다시 해 주세요."],"failed":["영상을 가져오지 못했습니다","다시 시도해도 안 되면 다른 화질이나 다른 영상을 골라 보세요."]},"close":"닫기"}</script>
+<script type="application/json" id="languages">{"ko":{"text":"이 페이지를 한국어로 볼 수 있습니다","go":"한국어로 보기","close":"닫기","href":"/"},"en":{"text":"This page is available in English","go":"View in English","close":"Close","href":"/en/"},"ja":{"text":"このページは日本語でも読めます","go":"日本語で見る","close":"閉じる","href":"/ja/"},"zh":{"text":"本页面有简体中文版","go":"查看中文版","close":"关闭","href":"/zh/"},"es":{"text":"Esta página está disponible en español","go":"Ver en español","close":"Cerrar","href":"/es/"}}</script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

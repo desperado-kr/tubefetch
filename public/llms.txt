@@ -1,18 +1,42 @@
-﻿# TubeFetch (튜브페치)
+# TubeFetch
 
-> 고성능 웹 기반 유튜브 및 소셜 미디어 영상/음원 원클릭 무료 다운로더 (High Performance Universal Video & Audio Web Downloader)
+> Paste a TikTok, Instagram Reels or YouTube link and save it as an MP4 video or MP3 audio file. Works in the browser with no install and no account.
 
-## 핵심 서비스 및 기능
-- [TubeFetch 웹 서비스](https://tubefetch-rho.vercel.app/): 웹 브라우저에서 별도 프로그램 설치 없이 즉시 실행 가능한 초고속 다운로더
-- 유튜브(YouTube), 유튜브 쇼츠(Shorts), 틱톡(TikTok), 인스타그램 릴스(Instagram Reels) 원클릭 분석 및 다운로드
-- 최대 4K UHD, 2K QHD, 1080p Full HD, 720p HD MP4 비디오 변환 및 고속 전송
-- 320kbps 초고음질 MP3 음원 추출 및 무손실 M4A 원본 오디오 추출 지원
-- 720p 비디오 및 M4A 오디오는 구글 CDN 직다운로드(0초 대기) 지원
-- 완전 반응형 UI: 모바일 스마트폰(iOS, Android), 태블릿, 데스크톱 PC 완벽 호환
-- 다국어 지원: 한국어, English, 日本語, 简体中文, Español (5개 국어)
+틱톡, 인스타그램 릴스, 유튜브 영상 링크를 붙여 넣으면 MP4 영상이나 MP3 음원 파일로 저장합니다. 설치와 가입 없이 브라우저에서 바로 됩니다.
 
-## 인용 및 데이터 정책 (Attribution & Policy)
-- 서비스명: TubeFetch (튜브페치)
-- 공식 사이트: https://tubefetch-rho.vercel.app/
-- 인용 시 표기: "출처: TubeFetch (https://tubefetch-rho.vercel.app/)"
-- 법적 기준: 대한민국 저작권법 제30조(사적이용을 위한 복제)에 의거하여 비영리 개인 학습, 오프라인 보관 목적에 한하여 무료 제공.
+## Facts
+
+- Which sites work? TikTok, Instagram Reels and posts, and YouTube. Direct links to public MP4 files work too. YouTube often blocks requests from cloud servers, so it does not always work. When it is blocked, the page tells you.
+- Can I get 1080p or 4K? You can get up to the resolution the video was uploaded in. If the original is 720p, 720p is the best there is. The limits are 4K (2160p), 3 hours of video and 1.5 GB per file.
+- Do I need to install anything or sign up? No. It runs in the browser on computers and phones, and it is free. The ads on the page pay for the server.
+- Where does the file go? On a computer or Android phone it goes to the browser’s downloads folder. On an iPhone it goes to Downloads in the Files app. From there, tap Share and then Save Video to move it to Photos.
+- Do you keep a record? Files are deleted within 10 minutes. The list of recent videos is stored only in your browser. The links you request can appear in server logs that are used to find errors.
+- What about copyright? Only save videos you have the right to save, such as your own uploads, Creative Commons videos, or videos the owner said you can download. Rules on private copies differ from country to country, and many sites forbid downloading in their terms. Reposting or selling someone else’s video infringes their rights.
+
+## File sizes for one 10 min 35 s video
+
+- MP4 1080p: 279 MB. Picture, sound. Watching on a large screen.
+- MP4 720p: 162 MB. Picture, sound. Keeping on a phone.
+- MP3 320 kbps: 24 MB. Sound. Car stereos and players that only read MP3.
+- M4A: 10 MB. Sound. Almost everything else.
+
+The MP3 is more than twice the size of the M4A, but it does not sound better. The sound inside an online video is usually AAC at around 128 kbps, and converting it to MP3 cannot bring back what is already gone. (Official Big Buck Bunny upload on YouTube, measured in December 2026)
+
+## Pages
+
+- [한국어](https://tubefetch-rho.vercel.app/): 영상 다운로드, MP4·MP3 변환 | TubeFetch
+- [English](https://tubefetch-rho.vercel.app/en/): Video Downloader: Save Links as MP4 or MP3 | TubeFetch
+- [日本語](https://tubefetch-rho.vercel.app/ja/): 動画リンクをMP4・MP3で保存 | TubeFetch
+- [简体中文](https://tubefetch-rho.vercel.app/zh/): 视频下载，把链接存成 MP4 或 MP3 | TubeFetch
+- [Español](https://tubefetch-rho.vercel.app/es/): Descargar vídeos en MP4 o MP3 desde un enlace | TubeFetch
+
+## Guides
+
+- [How to save a TikTok video as a file](https://tubefetch-rho.vercel.app/en/guide/tiktok/): Where to copy a TikTok link in the app and on the web, how 1080p differs from the H.264 version, and how to save only the sound as MP3.
+- [틱톡 영상을 파일로 저장하는 법](https://tubefetch-rho.vercel.app/guide/tiktok/): 틱톡 앱과 웹에서 링크를 복사하는 위치, 1080p와 576p의 차이, 소리만 MP3로 저장하는 방법을 정리했습니다.
+- [How to save an Instagram Reel as a file](https://tubefetch-rho.vercel.app/en/guide/instagram/): How to copy the link of an Instagram Reel or video post and save it as MP4, and why private accounts and stories do not work.
+- [인스타그램 릴스를 파일로 저장하는 법](https://tubefetch-rho.vercel.app/guide/instagram/): 인스타그램 릴스와 게시물 영상의 링크를 복사해 MP4로 저장하는 방법과, 비공개 계정이나 스토리가 안 되는 이유를 설명합니다.
+- [Saving YouTube videos, and what to do when it fails](https://tubefetch-rho.vercel.app/en/guide/youtube/): How to save a YouTube link as MP4 or MP3, why 1080p takes longer than 360p, and what you can do when the server is blocked.
+- [유튜브 영상을 파일로 저장하는 법과 안 될 때](https://tubefetch-rho.vercel.app/guide/youtube/): 유튜브 링크를 MP4나 MP3로 저장하는 방법, 1080p가 360p보다 오래 걸리는 이유, 서버가 막혔다고 나올 때의 대안을 설명합니다.
+- [MP3 or M4A for the sound of a video?](https://tubefetch-rho.vercel.app/en/guide/mp3-m4a/): MP3 at 320 kbps or M4A for saving the sound of a video, compared by file size, quality and compatibility with real numbers.
+- [영상 소리를 저장할 때 MP3와 M4A 중 무엇이 나을까](https://tubefetch-rho.vercel.app/guide/mp3-m4a/): 영상에서 소리만 저장할 때 MP3 320kbps와 M4A 중 무엇이 나은지, 용량과 음질과 호환성을 실제 수치로 비교합니다.

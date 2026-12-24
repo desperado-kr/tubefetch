@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 > nul
-title TubeFetch - YouTube Downloader
+title TubeFetch
 echo ====================================================
-echo   TubeFetch: YouTube Video ^& Audio Downloader
+echo   TubeFetch
 echo   Starting server at http://localhost:3000 ...
 echo ====================================================
 
